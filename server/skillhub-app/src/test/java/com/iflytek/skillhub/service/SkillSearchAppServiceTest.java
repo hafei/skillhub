@@ -1,6 +1,9 @@
 package com.iflytek.skillhub.service;
 
 import com.iflytek.skillhub.auth.rbac.RbacService;
+import com.iflytek.skillhub.domain.label.LabelDefinitionRepository;
+import com.iflytek.skillhub.domain.label.LabelDefinitionService;
+import com.iflytek.skillhub.domain.label.SkillLabelRepository;
 import com.iflytek.skillhub.domain.namespace.Namespace;
 import com.iflytek.skillhub.domain.namespace.NamespaceRole;
 import com.iflytek.skillhub.domain.namespace.NamespaceRepository;
@@ -55,6 +58,18 @@ class SkillSearchAppServiceTest {
     @Mock
     private RbacService rbacService;
 
+    @Mock
+    private SkillLabelRepository skillLabelRepository;
+
+    @Mock
+    private LabelDefinitionRepository labelDefinitionRepository;
+
+    @Mock
+    private LabelDefinitionService labelDefinitionService;
+
+    @Mock
+    private LabelLocalizationService labelLocalizationService;
+
     private SkillSearchAppService service;
 
     @BeforeEach
@@ -65,7 +80,11 @@ class SkillSearchAppServiceTest {
                 namespaceRepository,
                 namespaceService,
                 new SkillLifecycleProjectionService(skillVersionRepository),
-                rbacService
+                rbacService,
+                skillLabelRepository,
+                labelDefinitionRepository,
+                labelDefinitionService,
+                labelLocalizationService
         );
     }
 
@@ -98,6 +117,7 @@ class SkillSearchAppServiceTest {
         when(skillVersionRepository.findByIdIn(List.of(111L))).thenReturn(List.of());
         when(skillVersionRepository.findBySkillIdInAndStatus(List.of(11L), com.iflytek.skillhub.domain.skill.SkillVersionStatus.PUBLISHED))
                 .thenReturn(List.of());
+        when(skillLabelRepository.findBySkillIdIn(List.of(11L))).thenReturn(List.of());
 
         SkillSearchAppService.SearchResponse response = service.search("skill", null, "newest", 0, 1, null, null);
 
@@ -147,6 +167,7 @@ class SkillSearchAppServiceTest {
         when(skillVersionRepository.findByIdIn(List.of(101L))).thenReturn(List.of());
         when(skillVersionRepository.findBySkillIdInAndStatus(List.of(10L), com.iflytek.skillhub.domain.skill.SkillVersionStatus.PUBLISHED))
                 .thenReturn(List.of());
+        when(skillLabelRepository.findBySkillIdIn(List.of(10L))).thenReturn(List.of());
 
         SkillSearchAppService.SearchResponse response = service.search("skill", null, "newest", 0, 20, "user-9", Map.of());
 
@@ -175,6 +196,7 @@ class SkillSearchAppServiceTest {
         when(skillVersionRepository.findByIdIn(List.of(101L, 102L))).thenReturn(List.of());
         when(skillVersionRepository.findBySkillIdInAndStatus(List.of(10L, 11L), com.iflytek.skillhub.domain.skill.SkillVersionStatus.PUBLISHED))
                 .thenReturn(List.of());
+        when(skillLabelRepository.findBySkillIdIn(List.of(10L, 11L))).thenReturn(List.of());
 
         SkillSearchAppService.SearchResponse response = service.search(null, null, "newest", 0, 20, null, null);
 

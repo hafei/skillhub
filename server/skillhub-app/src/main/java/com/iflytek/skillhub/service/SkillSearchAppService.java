@@ -1,6 +1,12 @@
 package com.iflytek.skillhub.service;
 
 import com.iflytek.skillhub.auth.rbac.RbacService;
+import com.iflytek.skillhub.domain.label.SkillLabel;
+import com.iflytek.skillhub.domain.label.SkillLabelRepository;
+import com.iflytek.skillhub.domain.label.LabelDefinition;
+import com.iflytek.skillhub.domain.label.LabelDefinitionRepository;
+import com.iflytek.skillhub.domain.label.LabelDefinitionService;
+import com.iflytek.skillhub.domain.label.LabelTranslation;
 import com.iflytek.skillhub.domain.namespace.Namespace;
 import com.iflytek.skillhub.domain.namespace.NamespaceRepository;
 import com.iflytek.skillhub.domain.namespace.NamespaceRole;
@@ -8,6 +14,7 @@ import com.iflytek.skillhub.domain.namespace.NamespaceService;
 import com.iflytek.skillhub.domain.skill.Skill;
 import com.iflytek.skillhub.domain.skill.SkillRepository;
 import com.iflytek.skillhub.domain.skill.service.SkillLifecycleProjectionService;
+import com.iflytek.skillhub.dto.SkillLabelDto;
 import com.iflytek.skillhub.dto.SkillSummaryResponse;
 import com.iflytek.skillhub.search.SearchQuery;
 import com.iflytek.skillhub.search.SearchQueryService;
@@ -37,6 +44,10 @@ public class SkillSearchAppService {
     private final NamespaceService namespaceService;
     private final SkillLifecycleProjectionService skillLifecycleProjectionService;
     private final RbacService rbacService;
+    private final SkillLabelRepository skillLabelRepository;
+    private final LabelDefinitionRepository labelDefinitionRepository;
+    private final LabelDefinitionService labelDefinitionService;
+    private final LabelLocalizationService labelLocalizationService;
 
     public SkillSearchAppService(
             SearchQueryService searchQueryService,
@@ -44,13 +55,21 @@ public class SkillSearchAppService {
             NamespaceRepository namespaceRepository,
             NamespaceService namespaceService,
             SkillLifecycleProjectionService skillLifecycleProjectionService,
-            RbacService rbacService) {
+            RbacService rbacService,
+            SkillLabelRepository skillLabelRepository,
+            LabelDefinitionRepository labelDefinitionRepository,
+            LabelDefinitionService labelDefinitionService,
+            LabelLocalizationService labelLocalizationService) {
         this.searchQueryService = searchQueryService;
         this.skillRepository = skillRepository;
         this.namespaceRepository = namespaceRepository;
         this.namespaceService = namespaceService;
         this.skillLifecycleProjectionService = skillLifecycleProjectionService;
         this.rbacService = rbacService;
+        this.skillLabelRepository = skillLabelRepository;
+        this.labelDefinitionRepository = labelDefinitionRepository;
+        this.labelDefinitionService = labelDefinitionService;
+        this.labelLocalizationService = labelLocalizationService;
     }
 
     public record SearchResponse(
@@ -180,17 +199,56 @@ public class SkillSearchAppService {
         Map<Long, SkillLifecycleProjectionService.Projection> projectionsBySkillId =
                 skillLifecycleProjectionService.projectPublishedSummaries(matchedSkills);
 
+        List<SkillLabel> skillLabels = skillLabelRepository.findBySkillIdIn(skillIds);
+        List<Long> labelIds = skillLabels.stream()
+                .map(SkillLabel::getLabelId)
+                .distinct()
+                .toList();
+        Map<Long, LabelDefinition> labelDefinitionsById = labelIds.isEmpty()
+                ? Map.of()
+                : labelDefinitionRepository.findByIdIn(labelIds).stream()
+                .collect(Collectors.toMap(LabelDefinition::getId, Function.identity()));
+        Map<Long, List<LabelTranslation>> translationsByLabelId = labelIds.isEmpty()
+                ? Map.of()
+                : labelDefinitionService.listTranslationsByLabelIds(labelIds);
+        Map<Long, List<SkillLabel>> skillLabelsBySkillId = skillLabels.stream()
+                .collect(Collectors.groupingBy(SkillLabel::getSkillId));
+
         return skillIds.stream()
                 .map(skillsById::get)
                 .filter(java.util.Objects::nonNull)
-                .map(skill -> toSummaryResponse(skill, namespaceSlugsById, projectionsBySkillId.get(skill.getId())))
+                .map(skill -> {
+                    List<SkillLabel> sLabels = skillLabelsBySkillId.getOrDefault(skill.getId(), List.of());
+                    List<SkillLabelDto> labelDtos = sLabels.stream()
+                            .map(sl -> {
+                                LabelDefinition def = labelDefinitionsById.get(sl.getLabelId());
+                                if (def == null) return null;
+                                return new SkillLabelDto(
+                                        def.getSlug(),
+                                        def.getType().name(),
+                                        labelLocalizationService.resolveDisplayName(
+                                                def.getSlug(),
+                                                translationsByLabelId.getOrDefault(def.getId(), List.of())
+                                        )
+                                );
+                            })
+                            .filter(java.util.Objects::nonNull)
+                            .toList();
+                    return toSummaryResponse(
+                            skill,
+                            namespaceSlugsById,
+                            projectionsBySkillId.get(skill.getId()),
+                            labelDtos
+                    );
+                })
                 .toList();
     }
 
     private SkillSummaryResponse toSummaryResponse(
             Skill skill,
             Map<Long, String> namespaceSlugsById,
-            SkillLifecycleProjectionService.Projection projection) {
+            SkillLifecycleProjectionService.Projection projection,
+            List<SkillLabelDto> labels) {
         String namespaceSlug = namespaceSlugsById.get(skill.getNamespaceId());
 
         return new SkillSummaryResponse(
@@ -210,7 +268,8 @@ public class SkillSearchAppService {
                 toLifecycleVersion(projection.headlineVersion()),
                 toLifecycleVersion(projection.publishedVersion()),
                 toLifecycleVersion(projection.ownerPreviewVersion()),
-                projection.resolutionMode().name()
+                projection.resolutionMode().name(),
+                labels
         );
     }
 

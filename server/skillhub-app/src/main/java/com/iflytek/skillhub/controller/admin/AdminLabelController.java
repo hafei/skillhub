@@ -31,7 +31,7 @@ public class AdminLabelController extends BaseApiController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('SUPER_ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<LabelDefinitionResponse>> listLabels() {
         return ok("response.success.read", labelAdminAppService.listAll());
     }

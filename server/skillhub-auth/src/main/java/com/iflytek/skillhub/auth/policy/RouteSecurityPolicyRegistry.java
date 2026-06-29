@@ -123,7 +123,9 @@ public class RouteSecurityPolicyRegistry {
             ApiTokenPolicy.allow(HttpMethod.GET, "/api/cli/v1/skills/*/*/versions/*/download"),
             ApiTokenPolicy.require(HttpMethod.DELETE, "/api/cli/v1/skills/*/*", "skill:delete"),
             ApiTokenPolicy.require(HttpMethod.POST, "/api/cli/v1/skills/*/publish", "skill:publish"),
-            ApiTokenPolicy.require(HttpMethod.POST, "/api/cli/v1/skills/*/publish/validate", "skill:publish")
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/cli/v1/skills/*/publish/validate", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.GET, "/api/v1/admin/labels", "skill:read"),
+            ApiTokenPolicy.require(null, "/api/v1/admin/labels/**", "skill:publish")
     );
 
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
