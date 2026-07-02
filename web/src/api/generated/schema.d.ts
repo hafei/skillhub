@@ -4085,6 +4085,7 @@ export interface components {
             publishedVersion?: components["schemas"]["SkillLifecycleVersionResponse"];
             ownerPreviewVersion?: components["schemas"]["SkillLifecycleVersionResponse"];
             resolutionMode?: string;
+            labels?: components["schemas"]["SkillLabelDto"][];
         };
         ApiResponseBoolean: {
             /** Format: int32 */

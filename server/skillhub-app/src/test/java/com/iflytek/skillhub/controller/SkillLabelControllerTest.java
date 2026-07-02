@@ -36,7 +36,7 @@ class SkillLabelControllerTest {
 
     @Test
     void listSkillLabelsShouldBeReadable() throws Exception {
-        when(skillLabelAppService.listSkillLabels(eq("team"), eq("demo"), isNull(), eq(Map.of())))
+        when(skillLabelAppService.listSkillLabels(eq("team"), eq("demo"), (String) isNull(), eq(Map.of()), eq("en")))
                 .thenReturn(List.of(new SkillLabelDto("official", "PRIVILEGED", "Official")));
 
         mockMvc.perform(get("/api/web/skills/team/demo/labels"))

@@ -31,10 +31,11 @@ public class SkillLabelController extends BaseApiController {
     @GetMapping
     public ApiResponse<List<SkillLabelDto>> listLabels(@PathVariable String namespace,
                                                        @PathVariable String slug,
+                                                       @org.springframework.web.bind.annotation.RequestParam(name = "lang", required = false, defaultValue = "en") String lang,
                                                        @RequestAttribute(value = "userId", required = false) String userId,
                                                        @RequestAttribute(value = "userNsRoles", required = false) Map<Long, NamespaceRole> userNsRoles) {
         return ok("response.success.read",
-                skillLabelAppService.listSkillLabels(namespace, slug, userId, userNsRoles != null ? userNsRoles : Map.of()));
+                skillLabelAppService.listSkillLabels(namespace, slug, userId, userNsRoles != null ? userNsRoles : Map.of(), lang));
     }
 
     @PutMapping("/{labelSlug}")

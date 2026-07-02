@@ -31,6 +31,10 @@ export function buildSkillSearchUrl(params: SearchParams) {
     queryParams.append('size', String(params.size))
   }
 
+  if (params.lang) {
+    queryParams.append('lang', params.lang)
+  }
+
   const queryString = queryParams.toString()
   return queryString ? `${WEB_API_PREFIX}/skills?${queryString}` : `${WEB_API_PREFIX}/skills`
 }

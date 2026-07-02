@@ -33,7 +33,7 @@ class LabelControllerTest {
 
     @Test
     void listVisibleLabelsShouldUseUnifiedEnvelope() throws Exception {
-        when(publicLabelAppService.listVisibleFilters())
+        when(publicLabelAppService.listVisibleFilters("en"))
                 .thenReturn(List.of(
                         new SkillLabelDto("code-generation", "RECOMMENDED", "Code Generation"),
                         new SkillLabelDto("verified", "PRIVILEGED", "Verified")
@@ -51,7 +51,7 @@ class LabelControllerTest {
 
     @Test
     void listVisibleLabelsShouldAlsoBePublicOnV1Path() throws Exception {
-        when(publicLabelAppService.listVisibleFilters())
+        when(publicLabelAppService.listVisibleFilters("en"))
                 .thenReturn(List.of(new SkillLabelDto("code-generation", "RECOMMENDED", "Code Generation")));
 
         mockMvc.perform(get("/api/v1/labels"))

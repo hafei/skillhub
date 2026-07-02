@@ -35,6 +35,15 @@ class JpaMySkillQueryRepositoryTest {
     @Mock
     private SkillVersionRepository skillVersionRepository;
 
+    @Mock
+    private com.iflytek.skillhub.domain.label.SkillLabelRepository skillLabelRepository;
+
+    @Mock
+    private com.iflytek.skillhub.domain.label.LabelDefinitionService labelDefinitionService;
+
+    @Mock
+    private com.iflytek.skillhub.service.LabelLocalizationService labelLocalizationService;
+
     private JpaMySkillQueryRepository repository;
 
     @BeforeEach
@@ -42,7 +51,10 @@ class JpaMySkillQueryRepositoryTest {
         repository = new JpaMySkillQueryRepository(
                 namespaceRepository,
                 promotionRequestRepository,
-                new SkillLifecycleProjectionService(skillVersionRepository)
+                new SkillLifecycleProjectionService(skillVersionRepository),
+                skillLabelRepository,
+                labelDefinitionService,
+                labelLocalizationService
         );
     }
 

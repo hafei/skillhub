@@ -75,7 +75,7 @@ class CliSkillAppServiceTest {
                         "global", Instant.now(), false,
                         new SkillLifecycleVersionResponse(1L, "1.2.0", "PUBLISHED"),
                         new SkillLifecycleVersionResponse(1L, "1.2.0", "PUBLISHED"),
-                        null, "PUBLISHED"
+                        null, "PUBLISHED", List.of()
                 )),
                 1L, 0, 20
         );
@@ -103,7 +103,7 @@ class CliSkillAppServiceTest {
                                 "global", Instant.now(), false,
                                 new SkillLifecycleVersionResponse(2L, "1.0.0", "PUBLISHED"),
                                 new SkillLifecycleVersionResponse(2L, "1.0.0", "PUBLISHED"),
-                                null, "PUBLISHED"
+                                null, "PUBLISHED", List.of()
                         )
                 ),
                 1L, 0, 20
@@ -159,7 +159,10 @@ class CliSkillAppServiceTest {
                 namespaceRepository,
                 namespaceService,
                 new SkillLifecycleProjectionService(skillVersionRepository),
-                rbacService
+                rbacService,
+                org.mockito.Mockito.mock(com.iflytek.skillhub.domain.label.SkillLabelRepository.class),
+                org.mockito.Mockito.mock(com.iflytek.skillhub.domain.label.LabelDefinitionService.class),
+                org.mockito.Mockito.mock(com.iflytek.skillhub.service.LabelLocalizationService.class)
         );
         CliSkillAppService realService = new CliSkillAppService(
                 realSearchAppService,

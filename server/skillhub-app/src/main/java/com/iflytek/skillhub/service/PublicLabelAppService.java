@@ -19,22 +19,28 @@ public class PublicLabelAppService {
     }
 
     public List<SkillLabelDto> listVisibleFilters() {
+        return listVisibleFilters(null);
+    }
+
+    public List<SkillLabelDto> listVisibleFilters(String lang) {
         List<LabelDefinition> definitions = labelDefinitionService.listVisibleFilters();
         java.util.Map<Long, java.util.List<com.iflytek.skillhub.domain.label.LabelTranslation>> translationsByLabelId =
                 labelDefinitionService.listTranslationsByLabelIds(definitions.stream().map(LabelDefinition::getId).toList());
         return definitions.stream()
-                .map(labelDefinition -> toDto(labelDefinition, translationsByLabelId))
+                .map(labelDefinition -> toDto(labelDefinition, translationsByLabelId, lang))
                 .toList();
     }
 
     private SkillLabelDto toDto(LabelDefinition labelDefinition,
-                                java.util.Map<Long, java.util.List<com.iflytek.skillhub.domain.label.LabelTranslation>> translationsByLabelId) {
+                                java.util.Map<Long, java.util.List<com.iflytek.skillhub.domain.label.LabelTranslation>> translationsByLabelId,
+                                String lang) {
         return new SkillLabelDto(
                 labelDefinition.getSlug(),
                 labelDefinition.getType().name(),
                 labelLocalizationService.resolveDisplayName(
                         labelDefinition.getSlug(),
-                        translationsByLabelId.getOrDefault(labelDefinition.getId(), List.of()))
+                        translationsByLabelId.getOrDefault(labelDefinition.getId(), List.of()),
+                        lang)
         );
     }
 }

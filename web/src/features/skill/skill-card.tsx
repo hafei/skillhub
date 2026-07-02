@@ -47,6 +47,22 @@ export function SkillCard({ skill, onClick, highlightStarred = true }: SkillCard
             <h3 className="font-semibold text-lg group-hover:text-primary transition-colors" style={{ color: 'hsl(var(--foreground))' }}>
               {skill.displayName}
             </h3>
+            {skill.labels && skill.labels.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-1">
+                {skill.labels.map((label) => (
+                  <span
+                    key={label.slug}
+                    className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-medium border ${
+                      label.type === 'PRIVILEGED'
+                        ? 'bg-amber-50 text-amber-700 border-amber-200'
+                        : 'bg-blue-50 text-blue-700 border-blue-200'
+                    }`}
+                  >
+                    {label.displayName}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <NamespaceBadge type="TEAM" name={`@${skill.namespace}`} />

@@ -1,5 +1,10 @@
 package com.iflytek.skillhub.repository;
 
+import com.iflytek.skillhub.domain.label.LabelDefinition;
+import com.iflytek.skillhub.domain.label.LabelDefinitionService;
+import com.iflytek.skillhub.domain.label.LabelTranslation;
+import com.iflytek.skillhub.domain.label.SkillLabel;
+import com.iflytek.skillhub.domain.label.SkillLabelRepository;
 import com.iflytek.skillhub.domain.namespace.Namespace;
 import com.iflytek.skillhub.domain.namespace.NamespaceRepository;
 import com.iflytek.skillhub.domain.namespace.NamespaceStatus;
@@ -9,8 +14,10 @@ import com.iflytek.skillhub.domain.review.ReviewTaskStatus;
 import com.iflytek.skillhub.domain.skill.Skill;
 import com.iflytek.skillhub.domain.skill.SkillStatus;
 import com.iflytek.skillhub.domain.skill.service.SkillLifecycleProjectionService;
+import com.iflytek.skillhub.dto.SkillLabelDto;
 import com.iflytek.skillhub.dto.SkillLifecycleVersionResponse;
 import com.iflytek.skillhub.dto.SkillSummaryResponse;
+import com.iflytek.skillhub.service.LabelLocalizationService;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -23,17 +30,31 @@ public class JpaMySkillQueryRepository implements MySkillQueryRepository {
     private final NamespaceRepository namespaceRepository;
     private final PromotionRequestRepository promotionRequestRepository;
     private final SkillLifecycleProjectionService skillLifecycleProjectionService;
+    private final SkillLabelRepository skillLabelRepository;
+    private final LabelDefinitionService labelDefinitionService;
+    private final LabelLocalizationService labelLocalizationService;
 
     public JpaMySkillQueryRepository(NamespaceRepository namespaceRepository,
                                      PromotionRequestRepository promotionRequestRepository,
-                                     SkillLifecycleProjectionService skillLifecycleProjectionService) {
+                                     SkillLifecycleProjectionService skillLifecycleProjectionService,
+                                     SkillLabelRepository skillLabelRepository,
+                                     LabelDefinitionService labelDefinitionService,
+                                     LabelLocalizationService labelLocalizationService) {
         this.namespaceRepository = namespaceRepository;
         this.promotionRequestRepository = promotionRequestRepository;
         this.skillLifecycleProjectionService = skillLifecycleProjectionService;
+        this.skillLabelRepository = skillLabelRepository;
+        this.labelDefinitionService = labelDefinitionService;
+        this.labelLocalizationService = labelLocalizationService;
     }
 
     @Override
     public List<SkillSummaryResponse> getSkillSummaries(List<Skill> skills, String currentUserId) {
+        return getSkillSummaries(skills, currentUserId, null);
+    }
+
+    @Override
+    public List<SkillSummaryResponse> getSkillSummaries(List<Skill> skills, String currentUserId, String lang) {
         if (skills.isEmpty()) {
             return List.of();
         }
@@ -41,14 +62,63 @@ public class JpaMySkillQueryRepository implements MySkillQueryRepository {
                         skills.stream().map(Skill::getNamespaceId).distinct().toList())
                 .stream()
                 .collect(Collectors.toMap(Namespace::getId, Function.identity()));
+
+        List<Long> skillIds = skills.stream().map(Skill::getId).toList();
+        Map<Long, List<SkillLabelDto>> labelsBySkillId = fetchLabelsForSkills(skillIds, lang);
+
         return skills.stream()
-                .map(skill -> toSummaryResponse(skill, currentUserId, namespacesById))
+                .map(skill -> toSummaryResponse(
+                        skill,
+                        currentUserId,
+                        namespacesById,
+                        labelsBySkillId.getOrDefault(skill.getId(), List.of())
+                ))
                 .toList();
+    }
+
+    private Map<Long, List<SkillLabelDto>> fetchLabelsForSkills(List<Long> skillIds, String lang) {
+        if (skillIds.isEmpty()) {
+            return Map.of();
+        }
+        List<SkillLabel> skillLabels = skillLabelRepository.findBySkillIdIn(skillIds);
+        List<Long> labelIds = skillLabels.stream()
+                .map(SkillLabel::getLabelId)
+                .distinct()
+                .toList();
+        Map<Long, LabelDefinition> definitionsById = labelIds.isEmpty()
+                ? Map.of()
+                : labelDefinitionService.listByIds(labelIds).stream()
+                .collect(Collectors.toMap(LabelDefinition::getId, Function.identity()));
+        Map<Long, List<LabelTranslation>> translationsByLabelId = labelIds.isEmpty()
+                ? Map.of()
+                : labelDefinitionService.listTranslationsByLabelIds(labelIds);
+
+        Map<Long, List<SkillLabelDto>> labelsBySkillId = skillLabels.stream()
+                .filter(sl -> definitionsById.containsKey(sl.getLabelId()))
+                .collect(Collectors.groupingBy(
+                        SkillLabel::getSkillId,
+                        Collectors.mapping(sl -> {
+                            LabelDefinition def = definitionsById.get(sl.getLabelId());
+                            String displayName = labelLocalizationService.resolveDisplayName(
+                                    def.getSlug(),
+                                    translationsByLabelId.getOrDefault(def.getId(), List.of()),
+                                    lang
+                            );
+                            return new SkillLabelDto(def.getSlug(), def.getType().name(), displayName);
+                        }, Collectors.toList())
+                ));
+
+        labelsBySkillId.replaceAll((k, list) -> list.stream()
+                .sorted(java.util.Comparator.comparing(SkillLabelDto::type).thenComparing(SkillLabelDto::slug))
+                .toList());
+
+        return labelsBySkillId;
     }
 
     private SkillSummaryResponse toSummaryResponse(Skill skill,
                                                    String currentUserId,
-                                                   Map<Long, Namespace> namespacesById) {
+                                                   Map<Long, Namespace> namespacesById,
+                                                   List<SkillLabelDto> labels) {
         Namespace namespace = namespacesById.get(skill.getNamespaceId());
         SkillLifecycleProjectionService.Projection projection = skillLifecycleProjectionService.projectForViewer(
                 skill,
@@ -79,7 +149,8 @@ public class JpaMySkillQueryRepository implements MySkillQueryRepository {
                 toLifecycleVersion(headlineVersion),
                 toLifecycleVersion(publishedVersion),
                 toLifecycleVersion(ownerPreviewVersion),
-                projection.resolutionMode().name()
+                projection.resolutionMode().name(),
+                labels
         );
     }
 

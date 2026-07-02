@@ -59,6 +59,15 @@ class SkillSearchAppServiceTest {
     @Mock
     private RbacService rbacService;
 
+    @Mock
+    private com.iflytek.skillhub.domain.label.SkillLabelRepository skillLabelRepository;
+
+    @Mock
+    private com.iflytek.skillhub.domain.label.LabelDefinitionService labelDefinitionService;
+
+    @Mock
+    private com.iflytek.skillhub.service.LabelLocalizationService labelLocalizationService;
+
     private SkillSearchAppService service;
 
     @BeforeEach
@@ -69,8 +78,12 @@ class SkillSearchAppServiceTest {
                 namespaceRepository,
                 namespaceService,
                 new SkillLifecycleProjectionService(skillVersionRepository),
-                rbacService
+                rbacService,
+                skillLabelRepository,
+                labelDefinitionService,
+                labelLocalizationService
         );
+        org.mockito.Mockito.lenient().when(skillLabelRepository.findBySkillIdIn(org.mockito.ArgumentMatchers.anyList())).thenReturn(List.of());
     }
 
     @Test

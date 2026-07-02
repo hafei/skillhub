@@ -46,6 +46,7 @@ public class SkillSearchController extends BaseApiController {
             @RequestParam(required = false) String page,
             @Parameter(schema = @Schema(type = "integer", defaultValue = "20", minimum = "1"))
             @RequestParam(required = false) String size,
+            @RequestParam(name = "lang", required = false, defaultValue = "en") String lang,
             @RequestAttribute(value = "userId", required = false) String userId,
             @RequestAttribute(value = "userNsRoles", required = false) Map<Long, NamespaceRole> userNsRoles) {
 
@@ -57,7 +58,8 @@ public class SkillSearchController extends BaseApiController {
                 parsePositiveInt(size, DEFAULT_SIZE),
                 labels,
                 userId,
-                userNsRoles
+                userNsRoles,
+                lang
         );
 
         return ok("response.success.read", response);

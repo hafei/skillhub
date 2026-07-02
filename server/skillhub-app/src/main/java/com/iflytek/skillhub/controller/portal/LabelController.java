@@ -23,7 +23,7 @@ public class LabelController extends BaseApiController {
     }
 
     @GetMapping
-    public ApiResponse<List<SkillLabelDto>> listVisibleLabels() {
-        return ok("response.success.read", publicLabelAppService.listVisibleFilters());
+    public ApiResponse<List<SkillLabelDto>> listVisibleLabels(@org.springframework.web.bind.annotation.RequestParam(name = "lang", required = false, defaultValue = "en") String lang) {
+        return ok("response.success.read", publicLabelAppService.listVisibleFilters(lang));
     }
 }

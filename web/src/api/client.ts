@@ -536,13 +536,15 @@ function normalizeNamespaceSlug(namespace: string): string {
 }
 
 export const labelApi = {
-  async listVisible(): Promise<LabelItem[]> {
-    return fetchJson<LabelItem[]>(`${WEB_API_PREFIX}/labels`)
+  async listVisible(lang?: string): Promise<LabelItem[]> {
+    const query = lang ? `?lang=${encodeURIComponent(lang)}` : ''
+    return fetchJson<LabelItem[]>(`${WEB_API_PREFIX}/labels${query}`)
   },
 
-  async listSkillLabels(namespace: string, slug: string): Promise<LabelItem[]> {
+  async listSkillLabels(namespace: string, slug: string, lang?: string): Promise<LabelItem[]> {
     const cleanNamespace = normalizeNamespaceSlug(namespace)
-    return fetchJson<LabelItem[]>(`${WEB_API_PREFIX}/skills/${cleanNamespace}/${encodeURIComponent(slug)}/labels`)
+    const query = lang ? `?lang=${encodeURIComponent(lang)}` : ''
+    return fetchJson<LabelItem[]>(`${WEB_API_PREFIX}/skills/${cleanNamespace}/${encodeURIComponent(slug)}/labels${query}`)
   },
 
   async attachSkillLabel(namespace: string, slug: string, labelSlug: string): Promise<LabelItem> {

@@ -73,6 +73,7 @@ public class SkillController extends BaseApiController {
     public ApiResponse<SkillDetailResponse> getSkillDetail(
             @PathVariable String namespace,
             @PathVariable String slug,
+            @RequestParam(name = "lang", required = false, defaultValue = "en") String lang,
             @RequestAttribute(value = "userId", required = false) String userId,
             @RequestAttribute(value = "userNsRoles", required = false) Map<Long, NamespaceRole> userNsRoles) {
 
@@ -95,7 +96,7 @@ public class SkillController extends BaseApiController {
                 detail.ratingCount(),
                 detail.hidden(),
                 namespace,
-                skillLabelAppService.listSkillLabelsBySkillId(detail.id()),
+                skillLabelAppService.listSkillLabelsBySkillId(detail.id(), lang),
                 detail.canManageLifecycle(),
                 detail.canSubmitPromotion(),
                 detail.canInteract(),

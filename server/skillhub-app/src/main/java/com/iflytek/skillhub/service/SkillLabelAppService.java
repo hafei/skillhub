@@ -69,12 +69,24 @@ public class SkillLabelAppService {
                                                String skillSlug,
                                                String userId,
                                                Map<Long, NamespaceRole> userNsRoles) {
+        return listSkillLabels(namespaceSlug, skillSlug, userId, userNsRoles, null);
+    }
+
+    public List<SkillLabelDto> listSkillLabels(String namespaceSlug,
+                                               String skillSlug,
+                                               String userId,
+                                               Map<Long, NamespaceRole> userNsRoles,
+                                               String lang) {
         Skill skill = resolveSkillForRead(namespaceSlug, skillSlug, userId, userNsRoles, platformRoles(userId));
-        return toDtos(skillLabelService.listSkillLabels(skill.getId()));
+        return toDtos(skillLabelService.listSkillLabels(skill.getId()), lang);
     }
 
     public List<SkillLabelDto> listSkillLabelsBySkillId(Long skillId) {
-        return toDtos(skillLabelService.listSkillLabels(skillId));
+        return listSkillLabelsBySkillId(skillId, null);
+    }
+
+    public List<SkillLabelDto> listSkillLabelsBySkillId(Long skillId, String lang) {
+        return toDtos(skillLabelService.listSkillLabels(skillId), lang);
     }
 
     @Transactional
@@ -118,6 +130,10 @@ public class SkillLabelAppService {
     }
 
     private List<SkillLabelDto> toDtos(List<SkillLabel> skillLabels) {
+        return toDtos(skillLabels, null);
+    }
+
+    private List<SkillLabelDto> toDtos(List<SkillLabel> skillLabels, String lang) {
         if (skillLabels.isEmpty()) {
             return List.of();
         }
@@ -125,9 +141,11 @@ public class SkillLabelAppService {
                 .map(SkillLabel::getLabelId)
                 .distinct()
                 .toList();
-        Map<Long, LabelDefinition> definitionsById = labelDefinitionService.listByIds(labelIds).stream()
+        Map<Long, LabelDefinition> definitionsById = labelIds.isEmpty() ? Map.of() :
+                labelDefinitionService.listByIds(labelIds).stream()
                 .collect(Collectors.toMap(LabelDefinition::getId, Function.identity()));
-        Map<Long, List<LabelTranslation>> translationsByLabelId = labelDefinitionService.listTranslationsByLabelIds(labelIds);
+        Map<Long, List<LabelTranslation>> translationsByLabelId = labelIds.isEmpty() ? Map.of() :
+                labelDefinitionService.listTranslationsByLabelIds(labelIds);
         return skillLabels.stream()
                 .filter(skillLabel -> definitionsById.containsKey(skillLabel.getLabelId()))
                 .map(skillLabel -> {
@@ -137,7 +155,8 @@ public class SkillLabelAppService {
                             definition.getType().name(),
                             labelLocalizationService.resolveDisplayName(
                                     definition.getSlug(),
-                                    translationsByLabelId.getOrDefault(definition.getId(), List.of()))
+                                    translationsByLabelId.getOrDefault(definition.getId(), List.of()),
+                                    lang)
                     );
                 })
                 .sorted(java.util.Comparator.comparing(SkillLabelDto::type).thenComparing(SkillLabelDto::slug))

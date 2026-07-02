@@ -57,6 +57,15 @@ class MySkillAppServiceTest {
     @Mock
     private PromotionRequestRepository promotionRequestRepository;
 
+    @Mock
+    private com.iflytek.skillhub.domain.label.SkillLabelRepository skillLabelRepository;
+
+    @Mock
+    private com.iflytek.skillhub.domain.label.LabelDefinitionService labelDefinitionService;
+
+    @Mock
+    private com.iflytek.skillhub.service.LabelLocalizationService labelLocalizationService;
+
     private MySkillAppService service;
     private SkillLifecycleProjectionService skillLifecycleProjectionService;
     private JpaMySkillQueryRepository mySkillQueryRepository;
@@ -67,7 +76,10 @@ class MySkillAppServiceTest {
         mySkillQueryRepository = new JpaMySkillQueryRepository(
                 namespaceRepository,
                 promotionRequestRepository,
-                skillLifecycleProjectionService
+                skillLifecycleProjectionService,
+                skillLabelRepository,
+                labelDefinitionService,
+                labelLocalizationService
         );
         service = new MySkillAppService(
                 skillRepository,

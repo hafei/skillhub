@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { SkillSummary, SkillDetail, SkillVersion, SkillVersionDetail, SkillVersionCompare, SkillFile, SearchParams, PagedResponse, PublishResult } from '@/api/types'
 import { fetchJson, fetchText, getCsrfHeaders, skillLifecycleApi, WEB_API_PREFIX } from '@/api/client'
 import { clearDeletedSkillQueries } from '@/features/skill/skill-delete-flow'
-import { getSkillDetailQueryKey } from './query-keys'
+import { getSkillDetailQueryKey, getI18nCacheKey } from './query-keys'
 import { buildSkillSearchUrl } from './skill-query-helpers'
 
 const PUBLISH_REQUEST_TIMEOUT_MS = 60_000
@@ -11,9 +11,10 @@ async function searchSkills(params: SearchParams): Promise<PagedResponse<SkillSu
   return fetchJson<PagedResponse<SkillSummary>>(buildSkillSearchUrl(params))
 }
 
-async function getSkillDetail(namespace: string, slug: string): Promise<SkillDetail> {
+async function getSkillDetail(namespace: string, slug: string, lang?: string): Promise<SkillDetail> {
   const cleanNamespace = namespace.startsWith('@') ? namespace.slice(1) : namespace
-  return fetchJson<SkillDetail>(`${WEB_API_PREFIX}/skills/${cleanNamespace}/${encodeURIComponent(slug)}`)
+  const query = lang ? `?lang=${encodeURIComponent(lang)}` : ''
+  return fetchJson<SkillDetail>(`${WEB_API_PREFIX}/skills/${cleanNamespace}/${encodeURIComponent(slug)}${query}`)
 }
 
 async function getSkillVersions(namespace: string, slug: string): Promise<SkillVersion[]> {
@@ -60,17 +61,20 @@ async function publishSkill(params: { namespace: string; file: File; visibility:
 }
 
 export function useSearchSkills(params: SearchParams) {
+  const lang = getI18nCacheKey()
+  const paramsWithLang = { ...params, lang: params.lang || lang }
   return useQuery({
-    queryKey: ['skills', 'search', params],
-    queryFn: () => searchSkills(params),
+    queryKey: ['skills', 'search', paramsWithLang],
+    queryFn: () => searchSkills(paramsWithLang),
     enabled: params.starredOnly !== true,
   })
 }
 
 export function useSkillDetail(namespace: string, slug: string, enabled = true) {
+  const lang = getI18nCacheKey()
   return useQuery({
     queryKey: getSkillDetailQueryKey(namespace, slug),
-    queryFn: () => getSkillDetail(namespace, slug),
+    queryFn: () => getSkillDetail(namespace, slug, lang),
     enabled: enabled && !!namespace && !!slug,
     refetchOnMount: 'always',
   })

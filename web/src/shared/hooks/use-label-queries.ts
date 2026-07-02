@@ -1,14 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { LabelItem, LabelDefinition } from '@/api/types'
 import { labelApi } from '@/api/client'
-import { getVisibleLabelsQueryKey, getSkillLabelsQueryKey, getAdminLabelDefinitionsQueryKey } from './query-keys'
+import { getVisibleLabelsQueryKey, getSkillLabelsQueryKey, getAdminLabelDefinitionsQueryKey, getI18nCacheKey } from './query-keys'
 
-async function getVisibleLabels(): Promise<LabelItem[]> {
-  return labelApi.listVisible()
+async function getVisibleLabels(lang?: string): Promise<LabelItem[]> {
+  return labelApi.listVisible(lang)
 }
 
-async function getSkillLabels(namespace: string, slug: string): Promise<LabelItem[]> {
-  return labelApi.listSkillLabels(namespace, slug)
+async function getSkillLabels(namespace: string, slug: string, lang?: string): Promise<LabelItem[]> {
+  return labelApi.listSkillLabels(namespace, slug, lang)
 }
 
 async function getAdminLabelDefinitions(): Promise<LabelDefinition[]> {
@@ -24,17 +24,19 @@ async function detachSkillLabel(params: { namespace: string; slug: string; label
 }
 
 export function useVisibleLabels(enabled = true) {
+  const lang = getI18nCacheKey()
   return useQuery({
     queryKey: getVisibleLabelsQueryKey(),
-    queryFn: getVisibleLabels,
+    queryFn: () => getVisibleLabels(lang),
     enabled,
   })
 }
 
 export function useSkillLabels(namespace: string, slug: string, enabled = true) {
+  const lang = getI18nCacheKey()
   return useQuery({
     queryKey: getSkillLabelsQueryKey(namespace, slug),
-    queryFn: () => getSkillLabels(namespace, slug),
+    queryFn: () => getSkillLabels(namespace, slug, lang),
     enabled: enabled && !!namespace && !!slug,
   })
 }

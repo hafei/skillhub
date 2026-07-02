@@ -173,6 +173,7 @@ export interface SkillSummary {
   publishedVersion?: SkillLifecycleVersion
   ownerPreviewVersion?: SkillLifecycleVersion
   resolutionMode?: string
+  labels?: LabelItem[]
 }
 
 export type LabelItem = Omit<components['schemas']['SkillLabelDto'], 'slug' | 'type' | 'displayName'> & {
@@ -332,6 +333,7 @@ export interface SearchParams {
   page?: number
   size?: number
   starredOnly?: boolean
+  lang?: string
 }
 
 export interface PagedResponse<T> {

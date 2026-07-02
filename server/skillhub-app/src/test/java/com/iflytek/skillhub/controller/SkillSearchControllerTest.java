@@ -44,7 +44,8 @@ class SkillSearchControllerTest {
                 eq(20),
                 eq(null),
                 any(),
-                any()))
+                any(),
+                eq("en")))
                 .thenReturn(new SkillSearchAppService.SearchResponse(List.of(), 0, 0, 20));
 
         mockMvc.perform(get("/api/web/skills")
@@ -68,7 +69,8 @@ class SkillSearchControllerTest {
                 eq(12),
                 eq(null),
                 any(),
-                any()))
+                any(),
+                eq("en")))
                 .thenReturn(new SkillSearchAppService.SearchResponse(List.of(), 0, 0, 12));
 
         mockMvc.perform(get("/api/web/skills")
@@ -90,7 +92,8 @@ class SkillSearchControllerTest {
                 eq(20),
                 eq(List.of("code-generation", "official")),
                 any(),
-                any()))
+                any(),
+                eq("en")))
                 .thenReturn(new SkillSearchAppService.SearchResponse(List.of(), 0, 0, 20));
 
         mockMvc.perform(get("/api/web/skills")
@@ -111,7 +114,8 @@ class SkillSearchControllerTest {
                 eq(20),
                 eq(null),
                 any(),
-                any()))
+                any(),
+                eq("en")))
                 .thenReturn(new SkillSearchAppService.SearchResponse(List.of(), 0, 0, 20));
 
         mockMvc.perform(get("/api/web/skills")
@@ -133,7 +137,8 @@ class SkillSearchControllerTest {
                 eq(20),
                 eq(null),
                 any(),
-                any()))
+                any(),
+                eq("en")))
                 .thenReturn(new SkillSearchAppService.SearchResponse(List.of(), 0, 0, 20));
 
         mockMvc.perform(get("/api/web/skills")
