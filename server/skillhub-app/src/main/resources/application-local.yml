@@ -24,9 +24,18 @@ spring:
             client-secret: ${OAUTH2_GITHUB_CLIENT_SECRET:local-placeholder}
 
 skillhub:
+  public:
+    base-url: ${SKILLHUB_PUBLIC_BASE_URL:http://localhost:3000}
   auth:
     mock:
       enabled: true
+    session-bootstrap:
+      enabled: ${SKILLHUB_AUTH_SESSION_BOOTSTRAP_ENABLED:true}
+    company-sso:
+      base-url: ${SKILLHUB_COMPANY_SSO_BASE_URL:http://localhost:9100}
+      callback-url: ${SKILLHUB_COMPANY_SSO_CALLBACK_URL:http://localhost:8080/valid}
+      provider-code: ${SKILLHUB_COMPANY_SSO_PROVIDER_CODE:zofund-sso}
+      display-name: ${SKILLHUB_COMPANY_SSO_DISPLAY_NAME:中欧单点登录}
   ratelimit:
     download:
       anonymous-cookie-secret: ${SKILLHUB_DOWNLOAD_ANON_COOKIE_SECRET:local-dev-download-secret-32-bytes}

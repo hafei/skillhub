@@ -85,6 +85,7 @@ export function LoginPage() {
             ) : null}
             <SessionBootstrapEntry
               methodDisplayName={bootstrapMethod?.displayName}
+              returnTo={search.returnTo}
               onAuthenticated={() => navigate({ to: returnTo })}
             />
 

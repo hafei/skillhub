@@ -153,6 +153,9 @@ validate_boolean SESSION_COOKIE_SECURE
 validate_boolean BOOTSTRAP_ADMIN_ENABLED
 validate_boolean SKILLHUB_STORAGE_S3_FORCE_PATH_STYLE
 validate_boolean SKILLHUB_STORAGE_S3_AUTO_CREATE_BUCKET
+validate_boolean SKILLHUB_AUTH_SESSION_BOOTSTRAP_ENABLED
+validate_boolean SKILLHUB_WEB_AUTH_SESSION_BOOTSTRAP_ENABLED
+validate_boolean SKILLHUB_WEB_AUTH_SESSION_BOOTSTRAP_AUTO
 
 validate_port POSTGRES_PORT
 validate_port REDIS_PORT
@@ -192,6 +195,19 @@ fi
 
 if [ -n "${DEVICE_AUTH_VERIFICATION_URI:-}" ]; then
   validate_url DEVICE_AUTH_VERIFICATION_URI
+fi
+
+if [ -n "${SKILLHUB_COMPANY_SSO_BASE_URL:-}" ]; then
+  validate_url SKILLHUB_COMPANY_SSO_BASE_URL
+fi
+
+if [ -n "${SKILLHUB_COMPANY_SSO_CALLBACK_URL:-}" ]; then
+  validate_url SKILLHUB_COMPANY_SSO_CALLBACK_URL
+fi
+
+if [ "${SKILLHUB_AUTH_SESSION_BOOTSTRAP_ENABLED:-false}" = "true" ]; then
+  require_non_empty SKILLHUB_COMPANY_SSO_PROVIDER_CODE
+  require_non_empty SKILLHUB_COMPANY_SSO_DISPLAY_NAME
 fi
 
 if [ "${SESSION_COOKIE_SECURE:-true}" != "true" ]; then

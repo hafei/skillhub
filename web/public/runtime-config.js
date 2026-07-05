@@ -3,7 +3,7 @@ window.__SKILLHUB_RUNTIME_CONFIG__ = {
   appBaseUrl: '',
   authDirectEnabled: 'false',
   authDirectProvider: '',
-  authSessionBootstrapEnabled: 'false',
-  authSessionBootstrapProvider: '',
-  authSessionBootstrapAuto: 'false',
+  authSessionBootstrapEnabled: 'true',
+  authSessionBootstrapProvider: 'zofund-sso',
+  authSessionBootstrapAuto: 'true',
 }

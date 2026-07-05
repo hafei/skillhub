@@ -102,6 +102,11 @@ skillhub:
       enabled: ${SKILLHUB_AUTH_DIRECT_ENABLED:false}
     session-bootstrap:
       enabled: ${SKILLHUB_AUTH_SESSION_BOOTSTRAP_ENABLED:false}
+    company-sso:
+      base-url: ${SKILLHUB_COMPANY_SSO_BASE_URL:}
+      callback-url: ${SKILLHUB_COMPANY_SSO_CALLBACK_URL:}
+      provider-code: ${SKILLHUB_COMPANY_SSO_PROVIDER_CODE:company-sso}
+      display-name: ${SKILLHUB_COMPANY_SSO_DISPLAY_NAME:公司单点登录}
     password-reset:
       code-expiry: ${SKILLHUB_AUTH_PASSWORD_RESET_CODE_EXPIRY:PT10M}
       email-from-address: ${SKILLHUB_AUTH_PASSWORD_RESET_FROM_ADDRESS:noreply@skillhub.local}

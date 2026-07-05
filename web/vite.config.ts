@@ -41,6 +41,14 @@ export default defineConfig({
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
+      '/valid': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/sso': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
     },
   },
 })

@@ -16,5 +16,8 @@ export function useSessionBootstrap() {
       clearSessionScopedQueries(queryClient)
       queryClient.setQueryData(['auth', 'me'], user)
     },
+    meta: {
+      skipGlobalErrorHandler: true,
+    },
   })
 }

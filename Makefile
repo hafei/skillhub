@@ -144,6 +144,9 @@ dev-server-restart: ## 重启后端开发服务器
 	echo "Backend failed to become ready. Check $(DEV_SERVER_LOG)"; \
 	exit 1
 
+dev-mock-sso: ## 启动独立的 Mock SSO 服务 (端口 9100)
+	python3 scripts/mock-sso-server.py 9100
+
 namespace-smoke: ## 运行命名空间工作流 smoke test
 	./scripts/namespace-smoke-test.sh $(DEV_API_URL)
 

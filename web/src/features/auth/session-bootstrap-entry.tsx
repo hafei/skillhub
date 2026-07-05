@@ -7,13 +7,14 @@ import { useSessionBootstrap } from './use-session-bootstrap'
 interface SessionBootstrapEntryProps {
   onAuthenticated: () => Promise<void>
   methodDisplayName?: string
+  returnTo?: string
 }
 
 /**
  * Optional login entry that attempts to bootstrap a browser session from an upstream enterprise
  * identity before showing manual login choices.
  */
-export function SessionBootstrapEntry({ onAuthenticated, methodDisplayName }: SessionBootstrapEntryProps) {
+export function SessionBootstrapEntry({ onAuthenticated, methodDisplayName, returnTo }: SessionBootstrapEntryProps) {
   const { t } = useTranslation()
   const config = getSessionBootstrapRuntimeConfig()
   const bootstrapMutation = useSessionBootstrap()
@@ -66,14 +67,8 @@ export function SessionBootstrapEntry({ onAuthenticated, methodDisplayName }: Se
         variant="outline"
         disabled={bootstrapMutation.isPending}
         onClick={() => {
-          void bootstrapMutation.mutateAsync(config.provider!, {
-            onSuccess: async () => {
-              await onAuthenticated()
-            },
-            onError: () => {
-              // Keep the page usable for other login methods.
-            },
-          })
+          const targetUrl = returnTo ? `/valid?returnTo=${encodeURIComponent(returnTo)}` : '/valid'
+          window.location.href = targetUrl;
         }}
       >
         {bootstrapMutation.isPending
