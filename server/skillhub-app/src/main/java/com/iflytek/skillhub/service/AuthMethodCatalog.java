@@ -43,6 +43,7 @@ public class AuthMethodCatalog {
     public List<AuthProviderResponse> listOAuthProviders(String returnTo) {
         String sanitizedReturnTo = OAuthLoginRedirectSupport.sanitizeReturnTo(returnTo);
         return new ArrayList<>(oAuth2ClientProperties.getRegistration().entrySet().stream()
+            .filter(entry -> !entry.getKey().equalsIgnoreCase("placeholder"))
             .sorted(Comparator.comparing(entry -> entry.getKey()))
             .map(entry -> new AuthProviderResponse(
                 entry.getKey(),
@@ -67,6 +68,7 @@ public class AuthMethodCatalog {
         ));
 
         oAuth2ClientProperties.getRegistration().entrySet().stream()
+            .filter(entry -> !entry.getKey().equalsIgnoreCase("placeholder"))
             .sorted(Comparator.comparing(entry -> entry.getKey()))
             .forEach(entry -> methods.add(new AuthMethodResponse(
                 "oauth-" + entry.getKey(),

@@ -19,9 +19,9 @@ spring:
     oauth2:
       client:
         registration:
-          github:
-            client-id: ${OAUTH2_GITHUB_CLIENT_ID:local-placeholder}
-            client-secret: ${OAUTH2_GITHUB_CLIENT_SECRET:local-placeholder}
+#          github:
+#            client-id: ${OAUTH2_GITHUB_CLIENT_ID:local-placeholder}
+#            client-secret: ${OAUTH2_GITHUB_CLIENT_SECRET:local-placeholder}
           keycloak:
             client-id: skillhub-client
             client-secret: placeholder-secret
