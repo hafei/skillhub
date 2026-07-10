@@ -1,6 +1,9 @@
 package com.iflytek.skillhub.auth.token;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.type.CollectionType;
 import com.iflytek.skillhub.auth.entity.ApiToken;
+import com.iflytek.skillhub.auth.rbac.RbacService;
 import com.iflytek.skillhub.auth.repository.ApiTokenRepository;
 import com.iflytek.skillhub.domain.shared.exception.DomainBadRequestException;
 import com.iflytek.skillhub.domain.shared.exception.DomainNotFoundException;
@@ -22,8 +25,10 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Issues, rotates, validates, and revokes API tokens for non-browser clients.
@@ -37,10 +42,16 @@ public class ApiTokenService {
     private final SecureRandom secureRandom = new SecureRandom();
     private final ApiTokenRepository tokenRepo;
     private final Clock clock;
+    private final RbacService rbacService;
+    private final ObjectMapper objectMapper;
+    private final CollectionType scopeListType;
 
-    public ApiTokenService(ApiTokenRepository tokenRepo, Clock clock) {
+    public ApiTokenService(ApiTokenRepository tokenRepo, Clock clock, RbacService rbacService, ObjectMapper objectMapper) {
         this.tokenRepo = tokenRepo;
         this.clock = clock;
+        this.rbacService = rbacService;
+        this.objectMapper = objectMapper;
+        this.scopeListType = objectMapper.getTypeFactory().constructCollectionType(List.class, String.class);
     }
 
     public record TokenCreateResult(String rawToken, ApiToken entity) {}
@@ -63,13 +74,38 @@ public class ApiTokenService {
         validateTokenName(userId, normalizedName);
         Instant parsedExpiresAt = parseExpiresAt(expiresAt);
 
+        Set<String> mergedScopes = new LinkedHashSet<>();
+        if (scopeJson != null && !scopeJson.isBlank()) {
+            try {
+                List<String> parsed = objectMapper.readValue(scopeJson, scopeListType);
+                for (String s : parsed) {
+                    if (s != null && !s.trim().isEmpty()) {
+                        mergedScopes.add(s.trim());
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+
+        Set<String> userPermissions = rbacService.getUserPermissions(userId);
+        if (userPermissions != null) {
+            mergedScopes.addAll(userPermissions);
+        }
+
+        String resolvedScopeJson;
+        try {
+            resolvedScopeJson = objectMapper.writeValueAsString(mergedScopes);
+        } catch (Exception ex) {
+            resolvedScopeJson = scopeJson != null ? scopeJson : "[]";
+        }
+
         byte[] randomBytes = new byte[TOKEN_BYTES];
         secureRandom.nextBytes(randomBytes);
         String rawToken = TOKEN_PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
         String tokenHash = sha256(rawToken);
         String prefix = rawToken.substring(0, Math.min(rawToken.length(), 8));
 
-        ApiToken token = new ApiToken(userId, normalizedName, prefix, tokenHash, scopeJson);
+        ApiToken token = new ApiToken(userId, normalizedName, prefix, tokenHash, resolvedScopeJson);
         token.setExpiresAt(parsedExpiresAt);
         try {
             token = tokenRepo.save(token);

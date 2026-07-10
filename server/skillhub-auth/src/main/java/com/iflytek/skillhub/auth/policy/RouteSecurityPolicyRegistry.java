@@ -123,7 +123,58 @@ public class RouteSecurityPolicyRegistry {
             ApiTokenPolicy.allow(HttpMethod.GET, "/api/cli/v1/skills/*/*/versions/*/download"),
             ApiTokenPolicy.require(HttpMethod.DELETE, "/api/cli/v1/skills/*/*", "skill:delete"),
             ApiTokenPolicy.require(HttpMethod.POST, "/api/cli/v1/skills/*/publish", "skill:publish"),
-            ApiTokenPolicy.require(HttpMethod.POST, "/api/cli/v1/skills/*/publish/validate", "skill:publish")
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/cli/v1/skills/*/publish/validate", "skill:publish"),
+
+            // 技能归档、取消归档
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/skills/*/*/archive", "skill:manage"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/skills/*/*/archive", "skill:manage"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/skills/*/*/unarchive", "skill:manage"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/skills/*/*/unarchive", "skill:manage"),
+
+            // 删除版本
+            ApiTokenPolicy.require(HttpMethod.DELETE, "/api/v1/skills/*/*/versions/*", "skill:delete"),
+            ApiTokenPolicy.require(HttpMethod.DELETE, "/api/web/skills/*/*/versions/*", "skill:delete"),
+
+            // 重新发布、提审确认、撤回审核 (按生命周期和发布权限归类为 skill:publish)
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/skills/*/*/versions/*/rerelease", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/skills/*/*/versions/*/rerelease", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/skills/*/*/submit-review", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/skills/*/*/submit-review", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/skills/*/*/confirm-publish", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/skills/*/*/confirm-publish", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/skills/*/*/versions/*/withdraw-review", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/skills/*/*/versions/*/withdraw-review", "skill:publish"),
+
+            // 审核操作 (通过、拒绝、撤回、读取等)
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/reviews", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/reviews", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/reviews/*/approve", "review:approve"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/reviews/*/reject", "review:approve"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/reviews/*/approve", "review:approve"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/reviews/*/reject", "review:approve"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/reviews/*/withdraw", "skill:publish"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/reviews/*/withdraw", "skill:publish"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/v1/reviews"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/v1/reviews/**"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/web/reviews"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/web/reviews/**"),
+
+            // 提升申请及审核操作
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/promotions", "skill:promote"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/promotions", "skill:promote"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/promotions/*/approve", "promotion:approve"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/promotions/*/reject", "promotion:approve"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/promotions/*/approve", "promotion:approve"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/web/promotions/*/reject", "promotion:approve"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/v1/promotions"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/v1/promotions/**"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/web/promotions"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/web/promotions/**"),
+
+            // 平台级技能治理 API (隐藏、下架版本)
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/admin/skills/versions/*/yank", "skill:manage"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/admin/skills/*/hide", "skill:manage"),
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/admin/skills/*/unhide", "skill:manage")
     );
 
     private final AntPathMatcher pathMatcher = new AntPathMatcher();

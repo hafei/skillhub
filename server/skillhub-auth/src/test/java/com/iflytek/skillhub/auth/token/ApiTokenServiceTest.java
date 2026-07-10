@@ -1,5 +1,7 @@
 package com.iflytek.skillhub.auth.token;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.iflytek.skillhub.auth.rbac.RbacService;
 import com.iflytek.skillhub.auth.repository.ApiTokenRepository;
 import com.iflytek.skillhub.auth.entity.ApiToken;
 import com.iflytek.skillhub.domain.shared.exception.DomainBadRequestException;
@@ -18,11 +20,13 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.HexFormat;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -33,13 +37,19 @@ class ApiTokenServiceTest {
     @Mock
     private ApiTokenRepository tokenRepo;
 
+    @Mock
+    private RbacService rbacService;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
     private ApiTokenService service;
     private Clock clock;
 
     @BeforeEach
     void setUp() {
         clock = Clock.fixed(Instant.parse("2026-03-18T00:00:00Z"), ZoneOffset.UTC);
-        service = new ApiTokenService(tokenRepo, clock);
+        service = new ApiTokenService(tokenRepo, clock, rbacService, objectMapper);
+        lenient().when(rbacService.getUserPermissions(any())).thenReturn(Set.of());
     }
 
     @Test
@@ -153,6 +163,20 @@ class ApiTokenServiceTest {
         when(tokenRepo.findByTokenHash(sha256("revoked-token"))).thenReturn(Optional.of(token));
 
         assertThat(service.validateToken("revoked-token")).isEmpty();
+    }
+
+    @Test
+    void createToken_mergesUserPlatformPermissionsIntoScopes() {
+        when(tokenRepo.existsByUserIdAndRevokedAtIsNullAndNameIgnoreCase("user-1", "CLI"))
+                .thenReturn(false);
+        when(rbacService.getUserPermissions("user-1")).thenReturn(Set.of("skill:manage", "review:approve"));
+        when(tokenRepo.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.createToken("user-1", "CLI", "[\"skill:read\"]");
+
+        assertThat(result.entity().getScopeJson()).contains("skill:read");
+        assertThat(result.entity().getScopeJson()).contains("skill:manage");
+        assertThat(result.entity().getScopeJson()).contains("review:approve");
     }
 
     private static String sha256(String input) {
