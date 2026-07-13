@@ -1,5 +1,6 @@
 package com.iflytek.skillhub.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iflytek.skillhub.domain.shared.exception.DomainBadRequestException;
 import com.iflytek.skillhub.domain.webhook.*;
 import com.iflytek.skillhub.dto.WebhookEndpointRequest;
@@ -7,9 +8,9 @@ import com.iflytek.skillhub.dto.WebhookEndpointResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.Optional;
 
@@ -26,25 +27,31 @@ class WebhookServiceTest {
     @Mock
     private WebhookDeliveryLogRepository webhookDeliveryLogRepository;
 
+    @Mock
+    private StringRedisTemplate redisTemplate;
+
+    @Mock
+    private ObjectMapper objectMapper;
+
     private WebhookService webhookService;
 
     @BeforeEach
     void setUp() {
-        webhookService = new WebhookService(webhookEndpointRepository, webhookDeliveryLogRepository);
+        webhookService = new WebhookService(webhookEndpointRepository, webhookDeliveryLogRepository, redisTemplate, objectMapper);
     }
 
     @Test
     void createEndpoint_success() {
         WebhookEndpointRequest request = new WebhookEndpointRequest(
-                "https://my-webhook.com/api", "mysecret", "skill.published", true
+                "My Webhook", "https://my-webhook.com/api", "skill.published", true
         );
         when(webhookEndpointRepository.save(any(WebhookEndpoint.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         WebhookEndpointResponse response = webhookService.createEndpoint(request, "user1", WebhookScope.GLOBAL, null);
 
         assertNotNull(response);
+        assertEquals("My Webhook", response.name());
         assertEquals("https://my-webhook.com/api", response.url());
-        assertEquals("mysecret", response.secret()); // 第一次创建返回明文
         assertEquals("GLOBAL", response.scope());
         verify(webhookEndpointRepository).save(any(WebhookEndpoint.class));
     }
@@ -52,7 +59,7 @@ class WebhookServiceTest {
     @Test
     void createEndpoint_invalidUrlScheme_throwsException() {
         WebhookEndpointRequest request = new WebhookEndpointRequest(
-                "ftp://my-webhook.com/api", "mysecret", "skill.published", true
+                "My Webhook", "ftp://my-webhook.com/api", "skill.published", true
         );
         assertThrows(DomainBadRequestException.class, () ->
                 webhookService.createEndpoint(request, "user1", WebhookScope.GLOBAL, null));
@@ -69,3 +76,4 @@ class WebhookServiceTest {
         verify(webhookEndpointRepository).delete(endpoint);
     }
 }
+

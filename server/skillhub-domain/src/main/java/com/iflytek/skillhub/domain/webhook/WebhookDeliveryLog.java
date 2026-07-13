@@ -22,6 +22,9 @@ public class WebhookDeliveryLog {
     @Column(name = "event_id", nullable = false, length = 64)
     private String eventId;
 
+    @Column(name = "delivery_id", nullable = false, length = 64)
+    private String deliveryId;
+
     @Column(name = "event_type", nullable = false, length = 64)
     private String eventType;
 
@@ -50,6 +53,7 @@ public class WebhookDeliveryLog {
 
     public WebhookDeliveryLog(Long endpointId,
                               String eventId,
+                              String deliveryId,
                               String eventType,
                               String payload,
                               String requestHeaders,
@@ -60,6 +64,7 @@ public class WebhookDeliveryLog {
                               boolean success) {
         this.endpointId = endpointId;
         this.eventId = eventId;
+        this.deliveryId = deliveryId;
         this.eventType = eventType;
         this.payload = payload;
         this.requestHeaders = requestHeaders;
@@ -73,6 +78,7 @@ public class WebhookDeliveryLog {
     public Long getId() { return id; }
     public Long getEndpointId() { return endpointId; }
     public String getEventId() { return eventId; }
+    public String getDeliveryId() { return deliveryId; }
     public String getEventType() { return eventType; }
     public String getPayload() { return payload; }
     public String getRequestHeaders() { return requestHeaders; }

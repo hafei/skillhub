@@ -1309,6 +1309,7 @@
       "security": "安全设置",
       "profile": "个人设置",
       "notifications": "通知设置",
+      "externalNotifications": "外部通知",
       "accounts": "账号合并",
       "logout": "退出登录"
     }
@@ -1530,6 +1531,58 @@
       "promotionDesc": "提升申请提交、通过或拒绝时通知",
       "report": "举报通知",
       "reportDesc": "举报提交或处理完成时通知"
+    }
+  },
+  "webhooks": {
+    "title": "外部通知设置",
+    "subtitle": "通过 WebHook 将技能库变更事件实时通知到企业微信、钉钉等外部系统。",
+    "noNamespaces": "您当前没有管理的命名空间，无法配置外部通知。",
+    "selectNamespace": "选择命名空间",
+    "listTitle": "已配置的 WebHook",
+    "noWebhooks": "暂无配置的 WebHook，点击下方按钮添加一个。",
+    "addBtn": "新增 WebHook",
+    "editBtn": "编辑",
+    "deleteBtn": "删除",
+    "deleteConfirm": "确定要删除此 WebHook 吗？",
+    "formTitleAdd": "添加 WebHook",
+    "formTitleEdit": "编辑 WebHook",
+    "name": "配置名称",
+    "namePlaceholder": "例如：企业微信群机器人",
+    "url": "Webhook URL",
+    "urlPlaceholder": "例如：http://10.x.x.x:8080/webhook",
+    "events": "事件类型",
+    "eventsDesc": "选择需要接收并订阅通知的生命周期事件",
+    "active": "启用状态",
+    "activeDesc": "是否立即激活此通知投递",
+    "save": "保存",
+    "saveAndEnable": "保存并启用",
+    "cancel": "取消",
+    "testBtn": "测试通知",
+    "testConfirm": "确定要发送测试通知吗？",
+    "saveRequiredForTest": "当前配置尚未保存，请先保存配置后再执行连通性测试。",
+    "createSuccess": "WebHook 添加成功",
+    "updateSuccess": "WebHook 更新成功",
+    "deleteSuccess": "WebHook 删除成功",
+    "testSuccess": "测试通知已投递，请在接收端检查是否收到",
+    "testFailed": "测试通知发送失败",
+    "validation": {
+      "nameRequired": "请输入配置名称",
+      "urlRequired": "请输入 Webhook URL",
+      "urlInvalid": "请输入合法的 HTTP/HTTPS 链接",
+      "eventsRequired": "请至少选择一个订阅事件"
+    },
+    "eventNames": {
+      "skill.published": "技能版本发布",
+      "skill.yanked": "技能版本下线 (Yank)",
+      "skill.status_changed": "技能状态变更",
+      "review.submitted": "审核提交",
+      "review.approved": "审核通过",
+      "review.rejected": "审核拒绝",
+      "promotion.submitted": "晋级全局提审",
+      "promotion.approved": "晋级全局通过",
+      "promotion.rejected": "晋级全局拒绝",
+      "report.submitted": "技能举报提交",
+      "report.resolved": "举报处理完成"
     }
   }
 }

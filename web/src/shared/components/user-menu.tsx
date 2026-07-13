@@ -200,6 +200,11 @@ export function UserMenu({ user, triggerClassName }: UserMenuProps) {
             <Link to="/settings/notifications" className={menuItemClassName} onClick={closeMenu}>
               {t('user.menu.notifications')}
             </Link>
+            {isSuperAdmin ? (
+              <Link to="/settings/webhooks" className={menuItemClassName} onClick={closeMenu}>
+                {t('user.menu.externalNotifications')}
+              </Link>
+            ) : null}
             {isLocalAccount ? (
               <Link to="/settings/security" className={menuItemClassName} onClick={closeMenu}>
                 {t('user.menu.security')}

@@ -132,10 +132,6 @@ public class NamespaceWebhookController extends BaseApiController {
         if (principal != null && principal.platformRoles() != null && principal.platformRoles().contains("SUPER_ADMIN")) {
             return namespace;
         }
-        NamespaceRole role = userNsRoles != null ? userNsRoles.get(namespace.getId()) : null;
-        if (role != NamespaceRole.OWNER && role != NamespaceRole.ADMIN) {
-            throw new DomainForbiddenException("error.namespace.admin.required");
-        }
-        return namespace;
+        throw new DomainForbiddenException("error.super.admin.required");
     }
 }

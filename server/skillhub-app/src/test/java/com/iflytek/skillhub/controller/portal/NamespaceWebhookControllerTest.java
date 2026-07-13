@@ -56,29 +56,26 @@ class NamespaceWebhookControllerTest {
     private DeviceAuthService deviceAuthService;
 
     @Test
-    void createNamespaceWebhook_successForOwner() throws Exception {
+    void createNamespaceWebhook_successForSuperAdmin() throws Exception {
         Namespace ns = mock(Namespace.class);
         when(ns.getId()).thenReturn(1L);
         when(ns.getSlug()).thenReturn("my-team");
         when(namespaceService.getNamespaceBySlug("my-team")).thenReturn(ns);
 
-        NamespaceMember membership = new NamespaceMember(1L, "user1", NamespaceRole.OWNER);
-        when(namespaceMemberRepository.findByUserId("user1")).thenReturn(List.of(membership));
-
         WebhookEndpointResponse response = new WebhookEndpointResponse(
-                10L, "http://example.com/webhook", "mysecret", true, "*", "NAMESPACE", 1L, "user1", Instant.now(), Instant.now()
+                10L, "My Webhook", "http://example.com/webhook", true, "*", "NAMESPACE", 1L, "user1", Instant.now(), Instant.now()
         );
         when(webhookService.createEndpoint(any(WebhookEndpointRequest.class), eq("user1"), eq(WebhookScope.NAMESPACE), eq(1L)))
                 .thenReturn(response);
 
         mockMvc.perform(post("/api/v1/namespaces/my-team/webhooks")
-                        .with(authentication(userAuth("user1")))
+                        .with(authentication(superAdminAuth("user1")))
                         .with(csrf())
                         .contentType("application/json")
                         .content("""
                                 {
+                                  "name": "My Webhook",
                                   "url": "http://example.com/webhook",
-                                  "secret": "mysecret",
                                   "events": "*",
                                   "active": true
                                 }
@@ -92,23 +89,20 @@ class NamespaceWebhookControllerTest {
     }
 
     @Test
-    void createNamespaceWebhook_forbiddenForMember() throws Exception {
+    void createNamespaceWebhook_forbiddenForNonSuperAdmin() throws Exception {
         Namespace ns = mock(Namespace.class);
         when(ns.getId()).thenReturn(1L);
         when(ns.getSlug()).thenReturn("my-team");
         when(namespaceService.getNamespaceBySlug("my-team")).thenReturn(ns);
 
-        NamespaceMember membership = new NamespaceMember(1L, "user1", NamespaceRole.MEMBER);
-        when(namespaceMemberRepository.findByUserId("user1")).thenReturn(List.of(membership));
-
         mockMvc.perform(post("/api/v1/namespaces/my-team/webhooks")
-                        .with(authentication(userAuth("user1")))
+                        .with(authentication(regularUserAuth("user1")))
                         .with(csrf())
                         .contentType("application/json")
                         .content("""
                                 {
+                                  "name": "My Webhook",
                                   "url": "http://example.com/webhook",
-                                  "secret": "mysecret",
                                   "events": "*",
                                   "active": true
                                 }
@@ -116,7 +110,12 @@ class NamespaceWebhookControllerTest {
                 .andExpect(status().isForbidden());
     }
 
-    private UsernamePasswordAuthenticationToken userAuth(String userId) {
+    private UsernamePasswordAuthenticationToken superAdminAuth(String userId) {
+        PlatformPrincipal principal = new PlatformPrincipal(userId, userId, "admin@example.com", "", "github", Set.of("SUPER_ADMIN"));
+        return new UsernamePasswordAuthenticationToken(principal, null, List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")));
+    }
+
+    private UsernamePasswordAuthenticationToken regularUserAuth(String userId) {
         PlatformPrincipal principal = new PlatformPrincipal(userId, userId, "user@example.com", "", "github", Set.of());
         return new UsernamePasswordAuthenticationToken(principal, null, List.of());
     }

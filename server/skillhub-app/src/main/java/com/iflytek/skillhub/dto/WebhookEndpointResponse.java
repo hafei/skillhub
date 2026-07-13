@@ -4,8 +4,8 @@ import java.time.Instant;
 
 public record WebhookEndpointResponse(
         Long id,
+        String name,
         String url,
-        String secret,
         boolean active,
         String events,
         String scope,

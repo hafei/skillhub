@@ -121,6 +121,11 @@ const NotificationSettingsPage = createLazyRouteComponent(
   () => import('@/pages/settings/notification-settings'),
   'NotificationSettingsPage',
 )
+const ExternalNotificationsPage = createRoleProtectedRouteComponent(
+  () => import('@/pages/settings/webhooks'),
+  'ExternalNotificationsPage',
+  ['SUPER_ADMIN'],
+)
 const AdminUsersPage = createRoleProtectedRouteComponent(
   () => import('@/pages/admin/users'),
   'AdminUsersPage',
@@ -404,6 +409,13 @@ const settingsNotificationsRoute = createRoute({
   component: NotificationSettingsPage,
 })
 
+const settingsWebhooksRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: 'settings/webhooks',
+  beforeLoad: requireAuth,
+  component: ExternalNotificationsPage,
+})
+
 const settingsAccountsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: 'settings/accounts',
@@ -466,6 +478,7 @@ const routeTree = rootRoute.addChildren([
   settingsSecurityRoute,
   settingsProfileRoute,
   settingsNotificationsRoute,
+  settingsWebhooksRoute,
   settingsAccountsRoute,
   adminUsersRoute,
   adminAuditLogRoute,

@@ -22,11 +22,11 @@ public class WebhookEndpoint {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, length = 64)
+    private String name = "";
+
     @Column(nullable = false, length = 1024)
     private String url;
-
-    @Column(nullable = false, length = 256)
-    private String secret;
 
     @Column(nullable = false)
     private boolean active = true;
@@ -52,8 +52,8 @@ public class WebhookEndpoint {
 
     protected WebhookEndpoint() {}
 
-    public WebhookEndpoint(String url,
-                           String secret,
+    public WebhookEndpoint(String name,
+                           String url,
                            boolean active,
                            String events,
                            WebhookScope scope,
@@ -61,8 +61,8 @@ public class WebhookEndpoint {
                            String creatorId,
                            Instant createdAt,
                            Instant updatedAt) {
+        this.name = name;
         this.url = url;
-        this.secret = secret;
         this.active = active;
         this.events = events;
         this.scope = scope;
@@ -72,14 +72,17 @@ public class WebhookEndpoint {
         this.updatedAt = updatedAt;
     }
 
-    public void update(String url, String secret, String events, boolean active, Instant updatedAt) {
+    public void update(String name, String url, String events, boolean active, Instant updatedAt) {
+        this.name = name;
         this.url = url;
-        if (secret != null && !secret.isBlank()) {
-            this.secret = secret;
-        }
         this.events = events;
         this.active = active;
         this.updatedAt = updatedAt;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
+        this.updatedAt = Instant.now();
     }
 
     public boolean isSubscribedTo(String eventType) {
@@ -104,8 +107,8 @@ public class WebhookEndpoint {
     }
 
     public Long getId() { return id; }
+    public String getName() { return name; }
     public String getUrl() { return url; }
-    public String getSecret() { return secret; }
     public boolean isActive() { return active; }
     public String getEvents() { return events; }
     public WebhookScope getScope() { return scope; }

@@ -6,6 +6,7 @@ public record WebhookDeliveryLogResponse(
         Long id,
         Long endpointId,
         String eventId,
+        String deliveryId,
         String eventType,
         String payload,
         String requestHeaders,

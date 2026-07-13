@@ -509,3 +509,40 @@ export interface NotificationPreferenceItem {
 export interface NotificationUnreadCount {
   count: number
 }
+
+export type WebhookEndpointRequest = Omit<components['schemas']['WebhookEndpointRequest'], 'name' | 'url' | 'events' | 'active'> & {
+  name: string
+  url: string
+  events: string
+  active: boolean
+}
+
+export type WebhookEndpointResponse = Omit<components['schemas']['WebhookEndpointResponse'], 'id' | 'name' | 'url' | 'active' | 'events' | 'scope'> & {
+  id: number
+  name: string
+  url: string
+  active: boolean
+  events: string
+  scope: 'NAMESPACE' | 'GLOBAL'
+  namespaceId?: number
+  creatorId: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WebhookDeliveryLogResponse {
+  id: number
+  endpointId: number
+  eventId: string
+  deliveryId: string
+  eventType: string
+  payload: string
+  requestHeaders?: string
+  responseStatus?: number
+  responseBody?: string
+  durationMs: number
+  deliveredAt: string
+  success: boolean
+}
+
+

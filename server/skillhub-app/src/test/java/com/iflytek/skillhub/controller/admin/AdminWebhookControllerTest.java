@@ -51,7 +51,7 @@ class AdminWebhookControllerTest {
     @Test
     void createGlobalWebhook_returnsCreatedWebhook() throws Exception {
         WebhookEndpointResponse response = new WebhookEndpointResponse(
-                1L, "http://example.com/webhook", "mysecret", true, "*", "GLOBAL", null, "admin", Instant.now(), Instant.now()
+                1L, "My Webhook", "http://example.com/webhook", true, "*", "GLOBAL", null, "admin", Instant.now(), Instant.now()
         );
         when(webhookService.createEndpoint(any(WebhookEndpointRequest.class), eq("admin"), eq(WebhookScope.GLOBAL), eq(null)))
                 .thenReturn(response);
@@ -62,8 +62,8 @@ class AdminWebhookControllerTest {
                         .contentType("application/json")
                         .content("""
                                 {
+                                  "name": "My Webhook",
                                   "url": "http://example.com/webhook",
-                                  "secret": "mysecret",
                                   "events": "*",
                                   "active": true
                                 }
@@ -79,7 +79,7 @@ class AdminWebhookControllerTest {
     @Test
     void listGlobalWebhooks_returnsWebhooks() throws Exception {
         WebhookEndpointResponse response = new WebhookEndpointResponse(
-                1L, "http://example.com/webhook", "********", true, "*", "GLOBAL", null, "admin", Instant.now(), Instant.now()
+                1L, "My Webhook", "http://example.com/webhook", true, "*", "GLOBAL", null, "admin", Instant.now(), Instant.now()
         );
         when(webhookService.listEndpoints(eq(WebhookScope.GLOBAL), eq(null)))
                 .thenReturn(List.of(response));
@@ -99,8 +99,8 @@ class AdminWebhookControllerTest {
                         .contentType("application/json")
                         .content("""
                                 {
+                                  "name": "My Webhook",
                                   "url": "http://example.com/webhook",
-                                  "secret": "mysecret",
                                   "events": "*",
                                   "active": true
                                 }

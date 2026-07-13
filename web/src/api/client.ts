@@ -41,6 +41,9 @@ import type {
   LabelDefinition,
   LabelItem,
   BatchMemberResponse,
+  WebhookEndpointRequest,
+  WebhookEndpointResponse,
+  WebhookDeliveryLogResponse,
 } from './types'
 import { ApiError } from '@/shared/lib/api-error'
 import i18n from '@/i18n/config'
@@ -1349,4 +1352,64 @@ export const notificationApi = {
       body: JSON.stringify({ preferences }),
     })
   },
+}
+
+export const webhookApi = {
+  async listNamespaceWebhooks(namespaceSlug: string) {
+    return fetchJson<WebhookEndpointResponse[]>(
+      `${WEB_API_PREFIX}/namespaces/${encodeURIComponent(namespaceSlug)}/webhooks`
+    )
+  },
+
+  async createNamespaceWebhook(namespaceSlug: string, request: WebhookEndpointRequest) {
+    return fetchJson<WebhookEndpointResponse>(
+      `${WEB_API_PREFIX}/namespaces/${encodeURIComponent(namespaceSlug)}/webhooks`,
+      {
+        method: 'POST',
+        headers: getCsrfHeaders({
+          'Content-Type': 'application/json',
+        }),
+        body: JSON.stringify(request),
+      }
+    )
+  },
+
+  async updateNamespaceWebhook(namespaceSlug: string, id: number, request: WebhookEndpointRequest) {
+    return fetchJson<WebhookEndpointResponse>(
+      `${WEB_API_PREFIX}/namespaces/${encodeURIComponent(namespaceSlug)}/webhooks/${id}`,
+      {
+        method: 'PUT',
+        headers: getCsrfHeaders({
+          'Content-Type': 'application/json',
+        }),
+        body: JSON.stringify(request),
+      }
+    )
+  },
+
+  async deleteNamespaceWebhook(namespaceSlug: string, id: number) {
+    await fetchJson<void>(
+      `${WEB_API_PREFIX}/namespaces/${encodeURIComponent(namespaceSlug)}/webhooks/${id}`,
+      {
+        method: 'DELETE',
+        headers: getCsrfHeaders(),
+      }
+    )
+  },
+
+  async testNamespaceWebhook(namespaceSlug: string, id: number) {
+    return fetchJson<{ message: string }>(
+      `${WEB_API_PREFIX}/namespaces/${encodeURIComponent(namespaceSlug)}/webhooks/${id}/test`,
+      {
+        method: 'POST',
+        headers: getCsrfHeaders(),
+      }
+    )
+  },
+
+  async listNamespaceWebhookLogs(namespaceSlug: string, id: number, page = 0, size = 10) {
+    return fetchJson<{ items: WebhookDeliveryLogResponse[]; totalElements: number; totalPages: number }>(
+      `${WEB_API_PREFIX}/namespaces/${encodeURIComponent(namespaceSlug)}/webhooks/${id}/logs?page=${page}&size=${size}&sort=deliveredAt,desc`
+    )
+  }
 }

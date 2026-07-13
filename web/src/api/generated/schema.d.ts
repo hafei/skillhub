@@ -3734,8 +3734,8 @@ export interface components {
             updatedAt?: string;
         };
         WebhookEndpointRequest: {
+            name: string;
             url: string;
-            secret?: string;
             events: string;
             active?: boolean;
         };
@@ -3751,8 +3751,8 @@ export interface components {
         WebhookEndpointResponse: {
             /** Format: int64 */
             id?: number;
+            name?: string;
             url?: string;
-            secret?: string;
             active?: boolean;
             events?: string;
             scope?: string;
@@ -4778,6 +4778,7 @@ export interface components {
             /** Format: int64 */
             endpointId?: number;
             eventId?: string;
+            deliveryId?: string;
             eventType?: string;
             payload?: string;
             requestHeaders?: string;
