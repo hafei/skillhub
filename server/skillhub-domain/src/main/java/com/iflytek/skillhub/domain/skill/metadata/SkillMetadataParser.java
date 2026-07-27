@@ -19,42 +19,75 @@ public class SkillMetadataParser {
             throw new DomainBadRequestException("error.skill.metadata.content.empty");
         }
 
-        String trimmedContent = content.trim();
-
-        if (!trimmedContent.startsWith(FRONTMATTER_DELIMITER)) {
-            throw new DomainBadRequestException("error.skill.metadata.frontmatter.missingStart");
+        String cleaned = stripLeadingNonPrintable(content);
+        if (cleaned.isBlank()) {
+            throw new DomainBadRequestException("error.skill.metadata.content.empty");
         }
 
-        int firstDelimiterEnd = trimmedContent.indexOf('\n', FRONTMATTER_DELIMITER.length());
-        if (firstDelimiterEnd == -1) {
-            throw new DomainBadRequestException("error.skill.metadata.frontmatter.missingContent");
+        int firstNewline = cleaned.indexOf('\n');
+        String firstLine = firstNewline >= 0 ? cleaned.substring(0, firstNewline).trim() : cleaned.trim();
+
+        if (firstLine.startsWith("---")) {
+            int firstDelimiterEnd = firstNewline >= 0 ? firstNewline : cleaned.length();
+            int secondDelimiterStart = cleaned.indexOf("---", firstDelimiterEnd + 1);
+
+            if (secondDelimiterStart == -1) {
+                throw new DomainBadRequestException("error.skill.metadata.frontmatter.missingEnd");
+            }
+
+            String yamlContent = cleaned.substring(firstDelimiterEnd + 1, secondDelimiterStart).trim();
+            String body = cleaned.substring(secondDelimiterStart + FRONTMATTER_DELIMITER.length()).trim();
+
+            Map<String, Object> frontmatter;
+            try {
+                frontmatter = parseFrontmatter(yamlContent);
+            } catch (DomainBadRequestException e) {
+                throw e;
+            } catch (Exception e) {
+                throw new DomainBadRequestException("error.skill.metadata.yaml.invalid", e.getMessage());
+            }
+
+            String name = extractRequiredField(frontmatter, "name");
+            String description = extractRequiredField(frontmatter, "description");
+            String version = extractOptionalField(frontmatter, "version");
+            if (version == null) {
+                version = extractNestedOptionalField(frontmatter, "metadata", "version");
+            }
+
+            return new SkillMetadata(name, description, version, body, frontmatter);
         }
 
-        int secondDelimiterStart = trimmedContent.indexOf(FRONTMATTER_DELIMITER, firstDelimiterEnd + 1);
-        if (secondDelimiterStart == -1) {
-            throw new DomainBadRequestException("error.skill.metadata.frontmatter.missingEnd");
-        }
-
-        String yamlContent = trimmedContent.substring(firstDelimiterEnd + 1, secondDelimiterStart).trim();
-        String body = trimmedContent.substring(secondDelimiterStart + FRONTMATTER_DELIMITER.length()).trim();
-
-        Map<String, Object> frontmatter;
+        // Direct YAML fallback without leading ---
         try {
-            frontmatter = parseFrontmatter(yamlContent);
-        } catch (DomainBadRequestException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new DomainBadRequestException("error.skill.metadata.yaml.invalid", e.getMessage());
+            Map<String, Object> frontmatter = parseFrontmatter(cleaned);
+            if (frontmatter.containsKey("name") && frontmatter.containsKey("description")) {
+                String name = extractRequiredField(frontmatter, "name");
+                String description = extractRequiredField(frontmatter, "description");
+                String version = extractOptionalField(frontmatter, "version");
+                if (version == null) {
+                    version = extractNestedOptionalField(frontmatter, "metadata", "version");
+                }
+                return new SkillMetadata(name, description, version, cleaned, frontmatter);
+            }
+        } catch (Exception ignored) {
+            // Ignore fallback failure
         }
 
-        String name = extractRequiredField(frontmatter, "name");
-        String description = extractRequiredField(frontmatter, "description");
-        String version = extractOptionalField(frontmatter, "version");
-        if (version == null) {
-            version = extractNestedOptionalField(frontmatter, "metadata", "version");
-        }
+        throw new DomainBadRequestException("error.skill.metadata.frontmatter.missingStart");
+    }
 
-        return new SkillMetadata(name, description, version, body, frontmatter);
+    private static String stripLeadingNonPrintable(String str) {
+        if (str == null) return "";
+        int i = 0;
+        while (i < str.length()) {
+            char c = str.charAt(i);
+            if (c == '\uFEFF' || c == '\u200B' || c == '\u200C' || c == '\u200D' || c == '\u00A0' || Character.isWhitespace(c)) {
+                i++;
+            } else {
+                break;
+            }
+        }
+        return str.substring(i);
     }
 
     private Map<String, Object> parseFrontmatter(String yamlContent) {

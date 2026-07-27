@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -58,43 +59,69 @@ public class SkillPublishController extends BaseApiController {
 
         SkillVisibility skillVisibility = SkillVisibility.valueOf(visibility.toUpperCase());
 
-        List<PackageEntry> entries;
-        List<String> extractionWarnings;
+        List<SkillPackageArchiveExtractor.ExtractionResult> extractionResults;
         try {
-            SkillPackageArchiveExtractor.ExtractionResult extractionResult =
-                    skillPackageArchiveExtractor.extractWithWarnings(file);
-            entries = extractionResult.entries();
-            extractionWarnings = extractionResult.warnings();
+            extractionResults = skillPackageArchiveExtractor.extractMultipleSkillsWithWarnings(file);
         } catch (IllegalArgumentException e) {
             throw new DomainBadRequestException("error.skill.publish.package.invalid", e.getMessage());
         }
 
-        if (!confirmWarnings && !extractionWarnings.isEmpty()) {
-            throw new DomainBadRequestException(
-                    "error.skill.publish.precheck.confirmRequired",
-                    String.join("\n", extractionWarnings));
+        if (extractionResults.isEmpty()) {
+            throw new DomainBadRequestException("error.skill.publish.package.invalid", "No valid skills found in package");
         }
 
-        SkillPublishService.PublishResult publishResult = skillPublishService.publishFromEntries(
-                namespace,
-                entries,
-                principal.userId(),
-                skillVisibility,
-                principal.platformRoles(),
-                confirmWarnings
-        );
+        if (!confirmWarnings) {
+            List<String> allWarnings = extractionResults.stream()
+                    .flatMap(r -> r.warnings().stream())
+                    .toList();
+            if (!allWarnings.isEmpty()) {
+                throw new DomainBadRequestException(
+                        "error.skill.publish.precheck.confirmRequired",
+                        String.join("\n", allWarnings));
+            }
+        }
 
-        PublishResponse response = new PublishResponse(
-                publishResult.skillId(),
-                namespace,
-                publishResult.slug(),
-                publishResult.version().getVersion(),
-                publishResult.version().getStatus().name(),
-                publishResult.version().getFileCount(),
-                publishResult.version().getTotalSize()
-        );
-        skillHubMetrics.incrementSkillPublish(namespace, publishResult.version().getStatus().name());
+        List<PublishResponse> publishedResponses = new ArrayList<>();
+        for (SkillPackageArchiveExtractor.ExtractionResult result : extractionResults) {
+            SkillPublishService.PublishResult publishResult = skillPublishService.publishFromEntries(
+                    namespace,
+                    result.entries(),
+                    principal.userId(),
+                    skillVisibility,
+                    principal.platformRoles(),
+                    confirmWarnings
+            );
 
-        return ok("response.success.published", response);
+            PublishResponse response = new PublishResponse(
+                    publishResult.skillId(),
+                    namespace,
+                    publishResult.slug(),
+                    publishResult.version().getVersion(),
+                    publishResult.version().getStatus().name(),
+                    publishResult.version().getFileCount(),
+                    publishResult.version().getTotalSize()
+            );
+            skillHubMetrics.incrementSkillPublish(namespace, publishResult.version().getStatus().name());
+            publishedResponses.add(response);
+        }
+
+        PublishResponse finalResponse;
+        if (publishedResponses.size() == 1) {
+            finalResponse = publishedResponses.get(0);
+        } else {
+            PublishResponse first = publishedResponses.get(0);
+            finalResponse = new PublishResponse(
+                    first.skillId(),
+                    namespace,
+                    "batch-upload (" + publishedResponses.size() + " skills)",
+                    first.version(),
+                    first.status(),
+                    publishedResponses.stream().mapToInt(PublishResponse::fileCount).sum(),
+                    publishedResponses.stream().mapToLong(PublishResponse::totalSize).sum(),
+                    publishedResponses
+            );
+        }
+
+        return ok("response.success.published", finalResponse);
     }
 }

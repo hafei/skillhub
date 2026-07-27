@@ -88,10 +88,11 @@ public class SkillPackageValidator {
 
         // 2. Validate frontmatter
         try {
-            String content = new String(skillMd.content());
+            String content = new String(skillMd.content(), java.nio.charset.StandardCharsets.UTF_8);
             metadataParser.parse(content);
         } catch (LocalizedDomainException e) {
-            errors.add("Invalid SKILL.md frontmatter: " + formatMetadataError(e));
+            String preview = getRawHeadPreview(skillMd.content());
+            errors.add("Invalid SKILL.md frontmatter: " + formatMetadataError(e) + " (Head: " + preview + ")");
         }
 
         // 3. Check file count
@@ -151,5 +152,19 @@ public class SkillPackageValidator {
                     + ". If a value contains a colon, wrap it in quotes.";
         }
         return "invalid YAML syntax";
+    }
+
+    private String getRawHeadPreview(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) return "[empty]";
+        int len = Math.min(bytes.length, 60);
+        String previewStr = new String(bytes, 0, len, java.nio.charset.StandardCharsets.UTF_8)
+                .replace("\r", "\\r")
+                .replace("\n", "\\n");
+        StringBuilder hex = new StringBuilder("[hex: ");
+        for (int i = 0; i < Math.min(bytes.length, 16); i++) {
+            hex.append(String.format("%02X ", bytes[i]));
+        }
+        hex.append("| str: \"").append(previewStr).append("\"]");
+        return hex.toString();
     }
 }

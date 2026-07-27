@@ -40,6 +40,16 @@ export function PublishPage() {
   const [visibility, setVisibility] = useState<string>(prefill.visibility)
   const [warningDialogOpen, setWarningDialogOpen] = useState(false)
   const [precheckWarnings, setPrecheckWarnings] = useState<string[]>([])
+  const [batchSuccessDialogOpen, setBatchSuccessDialogOpen] = useState(false)
+  const [batchItems, setBatchItems] = useState<Array<{
+    skillId?: number
+    namespace?: string
+    slug?: string
+    version?: string
+    status?: string
+    fileCount?: number
+    totalSize?: number
+  }>>([])
 
   const { data: namespaces, isLoading: isLoadingNamespaces } = useMyNamespaces()
   const publishMutation = usePublishSkill()
@@ -80,19 +90,25 @@ export function PublishPage() {
       })
       setPrecheckWarnings([])
       setWarningDialogOpen(false)
-      const skillLabel = `${result.namespace}/${result.slug}@${result.version}`
-      if (result.status === 'PUBLISHED') {
-        toast.success(
-          t('publish.publishedTitle'),
-          t('publish.publishedDescription', { skill: skillLabel })
-        )
+
+      if (result.items && result.items.length > 1) {
+        setBatchItems(result.items)
+        setBatchSuccessDialogOpen(true)
       } else {
-        toast.success(
-          t('publish.pendingReviewTitle'),
-          t('publish.pendingReviewDescription', { skill: skillLabel })
-        )
+        const skillLabel = `${result.namespace}/${result.slug}@${result.version}`
+        if (result.status === 'PUBLISHED') {
+          toast.success(
+            t('publish.publishedTitle'),
+            t('publish.publishedDescription', { skill: skillLabel })
+          )
+        } else {
+          toast.success(
+            t('publish.pendingReviewTitle'),
+            t('publish.pendingReviewDescription', { skill: skillLabel })
+          )
+        }
+        navigate({ to: '/dashboard/skills' })
       }
-      navigate({ to: '/dashboard/skills' })
     } catch (error) {
       if (error instanceof ApiError && error.status === 408) {
         toast.error(t('publish.timeoutTitle'), t('publish.timeoutDescription'))
@@ -253,6 +269,33 @@ export function PublishPage() {
         confirmText={t('publish.warningConfirmContinue')}
         cancelText={t('publish.warningConfirmCancel')}
         onConfirm={() => publishSkill(true)}
+      />
+
+      <ConfirmDialog
+        open={batchSuccessDialogOpen}
+        onOpenChange={setBatchSuccessDialogOpen}
+        title="批量技能包上传发布成功"
+        description={(
+          <div className="space-y-4 text-left">
+            <p className="text-sm text-muted-foreground">本次成功解析并发布了 {batchItems.length} 个 Skill 技能：</p>
+            <div className="max-h-60 overflow-y-auto space-y-2 border border-border/60 rounded-lg p-3 bg-secondary/20">
+              {batchItems.map((item, index) => (
+                <div key={item.slug || index} className="flex items-center justify-between py-1.5 border-b border-border/40 last:border-0 text-sm">
+                  <div className="font-medium font-mono text-foreground">
+                    @{item.namespace}/{item.slug}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded font-mono">v{item.version}</span>
+                    <span className="text-xs text-muted-foreground">{item.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        confirmText="前往我的技能列表"
+        cancelText="继续上传"
+        onConfirm={() => navigate({ to: '/dashboard/skills' })}
       />
     </div>
   )

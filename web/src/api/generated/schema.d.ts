@@ -3926,6 +3926,7 @@ export interface components {
             fileCount?: number;
             /** Format: int64 */
             totalSize?: number;
+            items?: components["schemas"]["PublishResponse"][];
         };
         ReviewActionRequest: {
             comment?: string;

@@ -254,4 +254,113 @@ class SkillPublishControllerTest {
             return output.toByteArray();
         }
     }
+
+    @Test
+    void publish_batchFormat1SubdirectoriesSucceeds() throws Exception {
+        SkillVersion v1 = new SkillVersion(101L, "1.0.0", "usr_1");
+        v1.setStatus(SkillVersionStatus.PUBLISHED);
+        v1.setFileCount(1);
+        v1.setTotalSize(100L);
+
+        SkillVersion v2 = new SkillVersion(102L, "1.0.0", "usr_1");
+        v2.setStatus(SkillVersionStatus.PUBLISHED);
+        v2.setFileCount(1);
+        v2.setTotalSize(200L);
+
+        given(skillPublishService.publishFromEntries(
+            eq("global"), ArgumentMatchers.<List<PackageEntry>>any(),
+            eq("usr_1"), eq(SkillVisibility.PUBLIC),
+            eq(Set.of("SUPER_ADMIN")), eq(false)))
+            .willReturn(new SkillPublishService.PublishResult(101L, "skill1", v1))
+            .willReturn(new SkillPublishService.PublishResult(102L, "skill2", v2));
+
+        PlatformPrincipal principal = new PlatformPrincipal(
+            "usr_1", "publisher", "publisher@example.com", "", "local", Set.of("SUPER_ADMIN"));
+        var auth = new UsernamePasswordAuthenticationToken(
+            principal, null, List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")));
+
+        MockMultipartFile file = new MockMultipartFile(
+            "file", "batch.zip", "application/zip", buildFormat1BatchZip());
+
+        mockMvc.perform(multipart("/api/v1/skills/global/publish")
+                .file(file)
+                .param("visibility", "PUBLIC")
+                .with(authentication(auth))
+                .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(0))
+            .andExpect(jsonPath("$.data.slug").value("batch-upload (2 skills)"))
+            .andExpect(jsonPath("$.data.items.length()").value(2));
+    }
+
+    private byte[] buildFormat1BatchZip() throws Exception {
+        try (ByteArrayOutputStream output = new ByteArrayOutputStream();
+             ZipOutputStream zip = new ZipOutputStream(output, StandardCharsets.UTF_8)) {
+            zip.putNextEntry(new ZipEntry("skill1/SKILL.md"));
+            zip.write("---\nname: Skill 1\n---\n".getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+            zip.putNextEntry(new ZipEntry("skill2/SKILL.md"));
+            zip.write("---\nname: Skill 2\n---\n".getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+            zip.finish();
+            return output.toByteArray();
+        }
+    }
+
+    @Test
+    void publish_batchFormat2NestedZipsSucceeds() throws Exception {
+        SkillVersion v1 = new SkillVersion(201L, "1.0.0", "usr_1");
+        v1.setStatus(SkillVersionStatus.PUBLISHED);
+        v1.setFileCount(1);
+        v1.setTotalSize(150L);
+
+        SkillVersion v2 = new SkillVersion(202L, "1.0.0", "usr_1");
+        v2.setStatus(SkillVersionStatus.PUBLISHED);
+        v2.setFileCount(1);
+        v2.setTotalSize(250L);
+
+        given(skillPublishService.publishFromEntries(
+            eq("global"), ArgumentMatchers.<List<PackageEntry>>any(),
+            eq("usr_1"), eq(SkillVisibility.PUBLIC),
+            eq(Set.of("SUPER_ADMIN")), eq(false)))
+            .willReturn(new SkillPublishService.PublishResult(201L, "sub1", v1))
+            .willReturn(new SkillPublishService.PublishResult(202L, "sub2", v2));
+
+        PlatformPrincipal principal = new PlatformPrincipal(
+            "usr_1", "publisher", "publisher@example.com", "", "local", Set.of("SUPER_ADMIN"));
+        var auth = new UsernamePasswordAuthenticationToken(
+            principal, null, List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")));
+
+        MockMultipartFile file = new MockMultipartFile(
+            "file", "nested_batch.zip", "application/zip", buildFormat2BatchZip());
+
+        mockMvc.perform(multipart("/api/v1/skills/global/publish")
+                .file(file)
+                .param("visibility", "PUBLIC")
+                .with(authentication(auth))
+                .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(0))
+            .andExpect(jsonPath("$.data.slug").value("batch-upload (2 skills)"))
+            .andExpect(jsonPath("$.data.items.length()").value(2))
+            .andExpect(jsonPath("$.data.items[0].slug").value("sub1"))
+            .andExpect(jsonPath("$.data.items[1].slug").value("sub2"));
+    }
+
+    private byte[] buildFormat2BatchZip() throws Exception {
+        byte[] subZip1 = buildZipBytes();
+        byte[] subZip2 = buildZipBytes();
+
+        try (ByteArrayOutputStream output = new ByteArrayOutputStream();
+             ZipOutputStream zip = new ZipOutputStream(output, StandardCharsets.UTF_8)) {
+            zip.putNextEntry(new ZipEntry("skill1.zip"));
+            zip.write(subZip1);
+            zip.closeEntry();
+            zip.putNextEntry(new ZipEntry("skill2.zip"));
+            zip.write(subZip2);
+            zip.closeEntry();
+            zip.finish();
+            return output.toByteArray();
+        }
+    }
 }

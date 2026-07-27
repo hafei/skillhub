@@ -214,4 +214,14 @@ class SkillMetadataParserTest {
         );
         assertEquals("error.skill.metadata.frontmatter.missingEnd", exception.messageCode());
     }
+
+    @Test
+    void testParseContentWithUtf8BomHeader() {
+        String content = "\uFEFF---\nname: bom-skill\ndescription: Skill with BOM header\nversion: 1.0.0\n---\nBody";
+        SkillMetadata metadata = parser.parse(content);
+
+        assertEquals("bom-skill", metadata.name());
+        assertEquals("Skill with BOM header", metadata.description());
+        assertEquals("1.0.0", metadata.version());
+    }
 }

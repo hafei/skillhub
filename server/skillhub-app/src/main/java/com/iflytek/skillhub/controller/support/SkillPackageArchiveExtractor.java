@@ -88,6 +88,164 @@ public class SkillPackageArchiveExtractor {
         return promoteSingleSkillMdDirectory(entries);
     }
 
+    public List<ExtractionResult> extractMultipleSkillsWithWarnings(MultipartFile file) throws IOException {
+        if (file.getSize() > maxTotalPackageSize) {
+            throw new IllegalArgumentException(
+                    "Package too large: " + file.getSize() + " bytes (max: "
+                            + maxTotalPackageSize + ")"
+            );
+        }
+
+        List<PackageEntry> rawEntries = new ArrayList<>();
+        List<byte[]> nestedZipBytesList = new ArrayList<>();
+        long totalSize = 0;
+
+        try (ZipInputStream zis = new ZipInputStream(file.getInputStream())) {
+            ZipEntry zipEntry;
+            while ((zipEntry = zis.getNextEntry()) != null) {
+                if (zipEntry.isDirectory()) {
+                    zis.closeEntry();
+                    continue;
+                }
+
+                if (isOsMetadataEntry(zipEntry.getName())) {
+                    zis.closeEntry();
+                    continue;
+                }
+
+                String normalizedPath = SkillPackagePolicy.normalizeEntryPath(zipEntry.getName());
+                byte[] content = readEntry(zis, normalizedPath);
+                totalSize += content.length;
+                if (totalSize > maxTotalPackageSize) {
+                    throw new IllegalArgumentException(
+                            "Package too large: " + totalSize + " bytes (max: "
+                                    + maxTotalPackageSize + ")"
+                    );
+                }
+
+                if (rawEntries.size() >= maxFileCount) {
+                    throw new IllegalArgumentException(
+                            "Too many files: more than " + maxFileCount
+                    );
+                }
+
+                rawEntries.add(new PackageEntry(
+                        normalizedPath,
+                        content,
+                        content.length,
+                        determineContentType(normalizedPath)
+                ));
+
+                if (normalizedPath.toLowerCase().endsWith(".zip")) {
+                    nestedZipBytesList.add(content);
+                }
+                zis.closeEntry();
+            }
+        }
+
+        if (!nestedZipBytesList.isEmpty()) {
+            List<ExtractionResult> results = new ArrayList<>();
+            for (byte[] zipBytes : nestedZipBytesList) {
+                try {
+                    List<PackageEntry> entries = extractFromBytes(zipBytes);
+                    if (entries.stream().anyMatch(e -> SkillPackagePolicy.SKILL_MD_PATH.equalsIgnoreCase(e.path()))) {
+                        results.add(promoteSingleSkillMdDirectory(entries));
+                    }
+                } catch (Exception ignored) {
+                    // Ignore invalid or non-skill zip artifacts
+                }
+            }
+            if (!results.isEmpty()) {
+                return results;
+            }
+        }
+
+        List<PackageEntry> effectiveEntries = stripSingleRootDirectory(rawEntries);
+
+        boolean hasRootSkillMd = effectiveEntries.stream()
+                .anyMatch(e -> SkillPackagePolicy.SKILL_MD_PATH.equalsIgnoreCase(e.path()));
+
+        if (hasRootSkillMd) {
+            return List.of(promoteSingleSkillMdDirectory(effectiveEntries));
+        }
+
+        Set<String> skillDirs = new HashSet<>();
+        for (PackageEntry entry : effectiveEntries) {
+            int slashIndex = entry.path().indexOf('/');
+            if (slashIndex > 0) {
+                String relativePath = entry.path().substring(slashIndex + 1);
+                if (SkillPackagePolicy.SKILL_MD_PATH.equalsIgnoreCase(relativePath)) {
+                    skillDirs.add(entry.path().substring(0, slashIndex));
+                }
+            }
+        }
+
+        if (skillDirs.size() > 1) {
+            List<ExtractionResult> results = new ArrayList<>();
+            for (String dir : skillDirs) {
+                String prefix = dir + "/";
+                List<PackageEntry> subEntries = effectiveEntries.stream()
+                        .filter(e -> e.path().startsWith(prefix))
+                        .map(e -> new PackageEntry(
+                                e.path().substring(prefix.length()),
+                                e.content(),
+                                e.size(),
+                                e.contentType()))
+                        .toList();
+                results.add(promoteSingleSkillMdDirectory(subEntries));
+            }
+            return results;
+        }
+
+        return List.of(promoteSingleSkillMdDirectory(effectiveEntries));
+    }
+
+    private List<PackageEntry> extractFromBytes(byte[] zipBytes) throws IOException {
+        List<PackageEntry> entries = new ArrayList<>();
+        long totalSize = 0;
+
+        try (ZipInputStream zis = new ZipInputStream(new java.io.ByteArrayInputStream(zipBytes))) {
+            ZipEntry zipEntry;
+            while ((zipEntry = zis.getNextEntry()) != null) {
+                if (zipEntry.isDirectory()) {
+                    zis.closeEntry();
+                    continue;
+                }
+
+                if (isOsMetadataEntry(zipEntry.getName())) {
+                    zis.closeEntry();
+                    continue;
+                }
+
+                if (entries.size() >= maxFileCount) {
+                    throw new IllegalArgumentException(
+                            "Too many files: more than " + maxFileCount
+                    );
+                }
+
+                String normalizedPath = SkillPackagePolicy.normalizeEntryPath(zipEntry.getName());
+                byte[] content = readEntry(zis, normalizedPath);
+                totalSize += content.length;
+                if (totalSize > maxTotalPackageSize) {
+                    throw new IllegalArgumentException(
+                            "Package too large: " + totalSize + " bytes (max: "
+                                    + maxTotalPackageSize + ")"
+                    );
+                }
+
+                entries.add(new PackageEntry(
+                        normalizedPath,
+                        content,
+                        content.length,
+                        determineContentType(normalizedPath)
+                ));
+                zis.closeEntry();
+            }
+        }
+
+        return stripSingleRootDirectory(entries);
+    }
+
     /**
      * If all file paths share a single root directory prefix (e.g., "my-skill/xxx"),
      * strip that prefix. Otherwise return entries unchanged.
@@ -166,9 +324,9 @@ public class SkillPackageArchiveExtractor {
 
     private static boolean isOsMetadataEntry(String name) {
         String normalized = name.replace('\\', '/');
-        if (normalized.startsWith("__MACOSX/") || normalized.equals("__MACOSX")) return true;
+        if (normalized.contains("__MACOSX/") || normalized.contains("/__MACOSX") || normalized.equals("__MACOSX")) return true;
         String fileName = normalized.contains("/") ? normalized.substring(normalized.lastIndexOf('/') + 1) : normalized;
-        return fileName.equals(".DS_Store") || fileName.startsWith("._");
+        return fileName.equals(".DS_Store") || fileName.startsWith("._") || fileName.equalsIgnoreCase("Thumbs.db");
     }
 
     private byte[] readEntry(ZipInputStream zis, String path) throws IOException {

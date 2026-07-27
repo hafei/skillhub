@@ -298,6 +298,96 @@ class SkillPackageArchiveExtractorTest {
         assertTrue(result.warnings().isEmpty());
     }
 
+    @Test
+    void extractMultipleSkillsSinglePackage() throws Exception {
+        byte[] zipBytes = createZip(Map.of(
+                "SKILL.md", "---\nname: single\n---\n".getBytes(),
+                "main.py", "print(1)".getBytes()
+        ));
+        MockMultipartFile file = new MockMultipartFile("file", "single.zip", "application/zip", zipBytes);
+
+        List<SkillPackageArchiveExtractor.ExtractionResult> results = extractor.extractMultipleSkillsWithWarnings(file);
+
+        assertEquals(1, results.size());
+        assertEquals(2, results.get(0).entries().size());
+        assertTrue(results.get(0).entries().stream().anyMatch(e -> e.path().equals("SKILL.md")));
+    }
+
+    @Test
+    void extractMultipleSkillsFormat1Subdirectories() throws Exception {
+        byte[] zipBytes = createZip(Map.of(
+                "skill1/SKILL.md", "---\nname: skill1\n---\n".getBytes(),
+                "skill1/code1.py", "print(1)".getBytes(),
+                "skill2/SKILL.md", "---\nname: skill2\n---\n".getBytes(),
+                "skill2/code2.py", "print(2)".getBytes()
+        ));
+        MockMultipartFile file = new MockMultipartFile("file", "xx.zip", "application/zip", zipBytes);
+
+        List<SkillPackageArchiveExtractor.ExtractionResult> results = extractor.extractMultipleSkillsWithWarnings(file);
+
+        assertEquals(2, results.size());
+        assertTrue(results.stream().anyMatch(r -> r.entries().stream().anyMatch(e -> e.path().equals("code1.py"))));
+        assertTrue(results.stream().anyMatch(r -> r.entries().stream().anyMatch(e -> e.path().equals("code2.py"))));
+    }
+
+    @Test
+    void extractMultipleSkillsFormat2NestedZips() throws Exception {
+        byte[] subZip1 = createZip(Map.of(
+                "SKILL.md", "---\nname: sub1\n---\n".getBytes(),
+                "sub1.py", "print('sub1')".getBytes()
+        ));
+        byte[] subZip2 = createZip(Map.of(
+                "SKILL.md", "---\nname: sub2\n---\n".getBytes(),
+                "sub2.py", "print('sub2')".getBytes()
+        ));
+
+        byte[] parentZip = createZip(Map.of(
+                "skill1.zip", subZip1,
+                "skill2.zip", subZip2
+        ));
+        MockMultipartFile file = new MockMultipartFile("file", "yy.zip", "application/zip", parentZip);
+
+        List<SkillPackageArchiveExtractor.ExtractionResult> results = extractor.extractMultipleSkillsWithWarnings(file);
+
+        assertEquals(2, results.size());
+        assertTrue(results.stream().anyMatch(r -> r.entries().stream().anyMatch(e -> e.path().equals("sub1.py"))));
+        assertTrue(results.stream().anyMatch(r -> r.entries().stream().anyMatch(e -> e.path().equals("sub2.py"))));
+    }
+
+    @Test
+    void extractMultipleSkillsFormat1WithOuterRootDirectory() throws Exception {
+        byte[] zipBytes = createZip(Map.of(
+                "outer/skill1/SKILL.md", "---\nname: skill1\n---\n".getBytes(),
+                "outer/skill1/code1.py", "print(1)".getBytes(),
+                "outer/skill2/SKILL.md", "---\nname: skill2\n---\n".getBytes(),
+                "outer/skill2/code2.py", "print(2)".getBytes()
+        ));
+        MockMultipartFile file = new MockMultipartFile("file", "xx_outer.zip", "application/zip", zipBytes);
+
+        List<SkillPackageArchiveExtractor.ExtractionResult> results = extractor.extractMultipleSkillsWithWarnings(file);
+
+        assertEquals(2, results.size());
+        assertTrue(results.stream().anyMatch(r -> r.entries().stream().anyMatch(e -> e.path().equals("code1.py"))));
+        assertTrue(results.stream().anyMatch(r -> r.entries().stream().anyMatch(e -> e.path().equals("code2.py"))));
+    }
+
+    @Test
+    void extractMultipleSkillsSinglePackageWithZipAttachment() throws Exception {
+        byte[] dummyZip = createZip(Map.of("data.csv", "1,2,3".getBytes()));
+        byte[] zipBytes = createZip(Map.of(
+                "SKILL.md", "---\nname: single\n---\n".getBytes(),
+                "reference/data.zip", dummyZip
+        ));
+        MockMultipartFile file = new MockMultipartFile("file", "single_with_zip.zip", "application/zip", zipBytes);
+
+        List<SkillPackageArchiveExtractor.ExtractionResult> results = extractor.extractMultipleSkillsWithWarnings(file);
+
+        assertEquals(1, results.size());
+        assertEquals(2, results.get(0).entries().size());
+        assertTrue(results.get(0).entries().stream().anyMatch(e -> e.path().equals("SKILL.md")));
+        assertTrue(results.get(0).entries().stream().anyMatch(e -> e.path().equals("reference/data.zip")));
+    }
+
     private byte[] createZip(String entryName, String content) throws Exception {
         return createZip(entryName, content.getBytes(StandardCharsets.UTF_8));
     }

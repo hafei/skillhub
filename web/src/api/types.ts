@@ -350,6 +350,7 @@ export interface PublishResult {
   status: string
   fileCount: number
   totalSize: number
+  items?: PublishResult[]
 }
 
 export interface SkillDeleteResult {
