@@ -141,8 +141,8 @@ mode: upload
 - **可选值**：`anthropic` | `openai` | `azure`
 - **默认值**：`anthropic`
 - **环境变量**：`SKILLHUB_SCANNER_LLM_PROVIDER`
-- **说明**：LLM 提供商
-- **依赖**：需要在 Scanner 服务中配置对应的 API Key
+- **说明**：LLM 提供商。当使用 DeepSeek 等 OpenAI 兼容的模型供应商时，设为 `openai`，并在 Scanner 容器侧配合 `SKILL_SCANNER_LLM_BASE_URL` 和 `SKILL_SCANNER_LLM_MODEL` 环境变量使用。
+- **依赖**：需要在 Scanner 服务中配置对应的 API Key 及 Base URL
 
 **示例**：
 
@@ -150,12 +150,18 @@ mode: upload
 # 使用 Anthropic Claude
 llm-provider: anthropic
 
-# 使用 OpenAI GPT
+# 使用 OpenAI 或 OpenAI 兼容供应商 (如 DeepSeek, OneAPI, Ollama)
 llm-provider: openai
 
 # 使用 Azure OpenAI
 llm-provider: azure
 ```
+
+##### OpenAI 兼容供应商配置（以 DeepSeek 为例）：
+在 Scanner 容器 / 环境变量中增加如下配置：
+- `SKILL_SCANNER_LLM_API_KEY`: `your-deepseek-api-key`
+- `SKILL_SCANNER_LLM_BASE_URL`: `https://api.deepseek.com`
+- `SKILL_SCANNER_LLM_MODEL`: `deepseek-v4-flash` (或 `deepseek-chat`)
 
 ---
 

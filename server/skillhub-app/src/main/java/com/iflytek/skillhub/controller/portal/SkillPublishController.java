@@ -19,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Upload endpoints for skill packages.
@@ -48,6 +49,13 @@ public class SkillPublishController extends BaseApiController {
      * Publishes an uploaded package into the target namespace after archive
      * extraction and visibility parsing.
      */
+    private static final Set<String> DUPLICATE_SKILL_ERROR_CODES = Set.of(
+            "error.skill.version.exists",
+            "error.skill.publish.nameConflict",
+            "error.skill.publish.nameConflict.private",
+            "error.skill.publish.archived"
+    );
+
     @PostMapping("/{namespace}/publish")
     @RateLimit(category = "publish", authenticated = 10, anonymous = 0)
     public ApiResponse<PublishResponse> publish(
@@ -82,31 +90,48 @@ public class SkillPublishController extends BaseApiController {
         }
 
         List<PublishResponse> publishedResponses = new ArrayList<>();
-        for (SkillPackageArchiveExtractor.ExtractionResult result : extractionResults) {
-            SkillPublishService.PublishResult publishResult = skillPublishService.publishFromEntries(
-                    namespace,
-                    result.entries(),
-                    principal.userId(),
-                    skillVisibility,
-                    principal.platformRoles(),
-                    confirmWarnings
-            );
+        DomainBadRequestException lastDuplicateException = null;
 
-            PublishResponse response = new PublishResponse(
-                    publishResult.skillId(),
-                    namespace,
-                    publishResult.slug(),
-                    publishResult.version().getVersion(),
-                    publishResult.version().getStatus().name(),
-                    publishResult.version().getFileCount(),
-                    publishResult.version().getTotalSize()
-            );
-            skillHubMetrics.incrementSkillPublish(namespace, publishResult.version().getStatus().name());
-            publishedResponses.add(response);
+        for (SkillPackageArchiveExtractor.ExtractionResult result : extractionResults) {
+            try {
+                SkillPublishService.PublishResult publishResult = skillPublishService.publishFromEntries(
+                        namespace,
+                        result.entries(),
+                        principal.userId(),
+                        skillVisibility,
+                        principal.platformRoles(),
+                        confirmWarnings
+                );
+
+                PublishResponse response = new PublishResponse(
+                        publishResult.skillId(),
+                        namespace,
+                        publishResult.slug(),
+                        publishResult.version().getVersion(),
+                        publishResult.version().getStatus().name(),
+                        publishResult.version().getFileCount(),
+                        publishResult.version().getTotalSize()
+                );
+                skillHubMetrics.incrementSkillPublish(namespace, publishResult.version().getStatus().name());
+                publishedResponses.add(response);
+            } catch (DomainBadRequestException e) {
+                if (DUPLICATE_SKILL_ERROR_CODES.contains(e.messageCode())) {
+                    lastDuplicateException = e;
+                    continue;
+                }
+                throw e;
+            }
+        }
+
+        if (publishedResponses.isEmpty()) {
+            if (lastDuplicateException != null) {
+                throw lastDuplicateException;
+            }
+            throw new DomainBadRequestException("error.skill.publish.package.invalid", "No valid skills found in package");
         }
 
         PublishResponse finalResponse;
-        if (publishedResponses.size() == 1) {
+        if (publishedResponses.size() == 1 && extractionResults.size() == 1) {
             finalResponse = publishedResponses.get(0);
         } else {
             PublishResponse first = publishedResponses.get(0);

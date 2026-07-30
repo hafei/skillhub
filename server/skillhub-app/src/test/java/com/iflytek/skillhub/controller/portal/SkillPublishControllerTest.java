@@ -18,6 +18,7 @@ import com.iflytek.skillhub.TestRedisConfig;
 import com.iflytek.skillhub.auth.device.DeviceAuthService;
 import com.iflytek.skillhub.auth.rbac.PlatformPrincipal;
 import com.iflytek.skillhub.domain.namespace.NamespaceMemberRepository;
+import com.iflytek.skillhub.domain.shared.exception.DomainBadRequestException;
 import com.iflytek.skillhub.domain.skill.SkillVersion;
 import com.iflytek.skillhub.domain.skill.SkillVersionStatus;
 import com.iflytek.skillhub.domain.skill.SkillVisibility;
@@ -362,5 +363,63 @@ class SkillPublishControllerTest {
             zip.finish();
             return output.toByteArray();
         }
+    }
+
+    @Test
+    void publish_batchMultipleSkills_skipsDuplicateSkillsAndPublishesNonDuplicates() throws Exception {
+        SkillVersion v2 = new SkillVersion(202L, "1.0.0", "usr_1");
+        v2.setStatus(SkillVersionStatus.PUBLISHED);
+        v2.setFileCount(1);
+        v2.setTotalSize(250L);
+
+        given(skillPublishService.publishFromEntries(
+            eq("global"), ArgumentMatchers.<List<PackageEntry>>any(),
+            eq("usr_1"), eq(SkillVisibility.PUBLIC),
+            eq(Set.of("SUPER_ADMIN")), eq(false)))
+            .willThrow(new DomainBadRequestException("error.skill.version.exists", "1.0.0"))
+            .willReturn(new SkillPublishService.PublishResult(202L, "sub2", v2));
+
+        PlatformPrincipal principal = new PlatformPrincipal(
+            "usr_1", "publisher", "publisher@example.com", "", "local", Set.of("SUPER_ADMIN"));
+        var auth = new UsernamePasswordAuthenticationToken(
+            principal, null, List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")));
+
+        MockMultipartFile file = new MockMultipartFile(
+            "file", "nested_batch.zip", "application/zip", buildFormat2BatchZip());
+
+        mockMvc.perform(multipart("/api/v1/skills/global/publish")
+                .file(file)
+                .param("visibility", "PUBLIC")
+                .with(authentication(auth))
+                .with(csrf()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.code").value(0))
+            .andExpect(jsonPath("$.data.slug").value("batch-upload (1 skills)"))
+            .andExpect(jsonPath("$.data.items.length()").value(1))
+            .andExpect(jsonPath("$.data.items[0].slug").value("sub2"));
+    }
+
+    @Test
+    void publish_batchMultipleSkills_allDuplicatesThrowsException() throws Exception {
+        given(skillPublishService.publishFromEntries(
+            eq("global"), ArgumentMatchers.<List<PackageEntry>>any(),
+            eq("usr_1"), eq(SkillVisibility.PUBLIC),
+            eq(Set.of("SUPER_ADMIN")), eq(false)))
+            .willThrow(new DomainBadRequestException("error.skill.version.exists", "1.0.0"));
+
+        PlatformPrincipal principal = new PlatformPrincipal(
+            "usr_1", "publisher", "publisher@example.com", "", "local", Set.of("SUPER_ADMIN"));
+        var auth = new UsernamePasswordAuthenticationToken(
+            principal, null, List.of(new SimpleGrantedAuthority("ROLE_SUPER_ADMIN")));
+
+        MockMultipartFile file = new MockMultipartFile(
+            "file", "nested_batch.zip", "application/zip", buildFormat2BatchZip());
+
+        mockMvc.perform(multipart("/api/v1/skills/global/publish")
+                .file(file)
+                .param("visibility", "PUBLIC")
+                .with(authentication(auth))
+                .with(csrf()))
+            .andExpect(status().isBadRequest());
     }
 }

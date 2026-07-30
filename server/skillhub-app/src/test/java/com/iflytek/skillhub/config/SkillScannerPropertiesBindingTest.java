@@ -28,6 +28,7 @@ class SkillScannerPropertiesBindingTest {
         assertTrue(properties.isEnabled());
         assertEquals("local", properties.getMode());
         assertEquals("http://localhost:8000", properties.getBaseUrl());
+        assertEquals("openai", properties.getAnalyzers().getLlmProvider());
     }
 
     @Test

@@ -177,7 +177,7 @@ skillhub:
       analyzers:
         behavioral: ${SKILLHUB_SCANNER_USE_BEHAVIORAL:true}
         llm: ${SKILLHUB_SCANNER_USE_LLM:false}
-        llm-provider: ${SKILLHUB_SCANNER_LLM_PROVIDER:anthropic}
+        llm-provider: ${SKILLHUB_SCANNER_LLM_PROVIDER:openai}
         llm-consensus-runs: ${SKILLHUB_SCANNER_LLM_CONSENSUS_RUNS:1}
         meta: ${SKILLHUB_SCANNER_USE_META:false}
         ai-defense: ${SKILLHUB_SCANNER_USE_AI_DEFENSE:false}

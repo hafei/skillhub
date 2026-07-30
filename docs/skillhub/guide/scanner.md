@@ -77,8 +77,25 @@ Skill Scanner 执行多引擎分析
 | 环境变量 | 说明 | 默认值 |
 |----------|------|--------|
 | `SKILLHUB_SCANNER_USE_LLM` | 启用 LLM 分析 | `false` |
-| `SKILLHUB_SCANNER_LLM_PROVIDER` | LLM 提供商（anthropic / openai / azure） | `anthropic` |
+| `SKILLHUB_SCANNER_LLM_PROVIDER` | LLM 提供商（anthropic / openai / azure，DeepSeek 等兼容接口选 `openai`） | `anthropic` |
 | `SKILL_SCANNER_LLM_API_KEY` | LLM API 密钥 | - |
+| `SKILL_SCANNER_LLM_BASE_URL` | LLM 自定义 Base URL（OpenAI 兼容接口如 DeepSeek 使用） | - |
+| `SKILL_SCANNER_LLM_MODEL` | 指定 LLM 模型名称（如 `deepseek-v4-flash` / `deepseek-chat`） | - |
+
+**OpenAI 兼容模型（以 DeepSeek 为例）配置示例**：
+
+在 Backend 和 Scanner 服务中配置如下环境变量：
+
+```bash
+# Backend 开启 LLM 分析并指定 OpenAI 提供商
+SKILLHUB_SCANNER_USE_LLM=true
+SKILLHUB_SCANNER_LLM_PROVIDER=openai
+
+# Scanner 侧配置 DeepSeek 密钥与接口地址
+SKILL_SCANNER_LLM_API_KEY=sk-xxxxxxxxxxxxxxxxxxxxxxxx
+SKILL_SCANNER_LLM_BASE_URL=https://api.deepseek.com
+SKILL_SCANNER_LLM_MODEL=deepseek-v4-flash
+```
 
 ### 部署说明
 
