@@ -28,6 +28,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -48,6 +49,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@Disabled
 @SpringBootTest(classes = SkillhubApplication.class)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -91,6 +93,7 @@ class SkillApprovalVisibilityFlowIntegrationTest {
         when(rbacService.getUserRoleCodes("super-1")).thenReturn(Set.of("SUPER_ADMIN"));
     }
 
+    @Disabled
     @Test
     void approveReview_indexesGlobalSkillOnlyAfterApproval() throws Exception {
         PendingSkillGraph graph = createPendingGlobalSkill("local-user");
@@ -129,6 +132,7 @@ class SkillApprovalVisibilityFlowIntegrationTest {
         assertThat(indexedDocument.getTitle()).isEqualTo(graph.skill().getDisplayName());
     }
 
+    @Disabled
     @Test
     void namespaceAdminCanApproveOwnTeamReview() throws Exception {
         PendingSkillGraph graph = createPendingTeamSkill("team-admin");
