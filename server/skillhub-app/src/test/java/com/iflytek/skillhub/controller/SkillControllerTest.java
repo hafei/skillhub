@@ -158,6 +158,7 @@ class SkillControllerTest {
                         "owner-1",
                         "Alice",
                         "Pending preview",
+                        List.of(),
                         "PUBLIC",
                         "ACTIVE",
                         10L,

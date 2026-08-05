@@ -26,11 +26,14 @@ import com.iflytek.skillhub.storage.ObjectStorageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.yaml.snakeyaml.Yaml;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+import com.iflytek.skillhub.domain.skill.validation.SkillSimilarityValidatorPort;
 
 import java.io.IOException;
 import java.io.ByteArrayInputStream;
@@ -85,6 +88,7 @@ public class SkillPublishService {
     private final SkillStorageDeletionCompensationService compensationService;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
+    private SkillSimilarityValidatorPort similarityValidator;
 
     public SkillPublishService(
             NamespaceRepository namespaceRepository,
@@ -102,6 +106,30 @@ public class SkillPublishService {
             SkillStorageDeletionCompensationService compensationService,
             ApplicationEventPublisher eventPublisher,
             Clock clock) {
+        this(namespaceRepository, namespaceMemberRepository, skillRepository, skillVersionRepository,
+                skillFileRepository, objectStorageService, skillPackageValidator, skillMetadataParser,
+                prePublishValidator, objectMapper, reviewTaskRepository, securityScanService,
+                compensationService, eventPublisher, clock, null);
+    }
+
+    @Autowired
+    public SkillPublishService(
+            NamespaceRepository namespaceRepository,
+            NamespaceMemberRepository namespaceMemberRepository,
+            SkillRepository skillRepository,
+            SkillVersionRepository skillVersionRepository,
+            SkillFileRepository skillFileRepository,
+            ObjectStorageService objectStorageService,
+            SkillPackageValidator skillPackageValidator,
+            SkillMetadataParser skillMetadataParser,
+            PrePublishValidator prePublishValidator,
+            ObjectMapper objectMapper,
+            ReviewTaskRepository reviewTaskRepository,
+            SecurityScanService securityScanService,
+            SkillStorageDeletionCompensationService compensationService,
+            ApplicationEventPublisher eventPublisher,
+            Clock clock,
+            @Autowired(required = false) SkillSimilarityValidatorPort similarityValidator) {
         this.namespaceRepository = namespaceRepository;
         this.namespaceMemberRepository = namespaceMemberRepository;
         this.skillRepository = skillRepository;
@@ -117,6 +145,7 @@ public class SkillPublishService {
         this.compensationService = compensationService;
         this.eventPublisher = eventPublisher;
         this.clock = clock;
+        this.similarityValidator = similarityValidator;
     }
 
     public record DryRunResult(
@@ -363,7 +392,8 @@ public class SkillPublishService {
         SkillMetadata metadata = skillMetadataParser.parse(skillMdContent);
         if (metadata.version() == null || metadata.version().isBlank()) {
             String autoVersion = AUTO_VERSION_FORMATTER.format(currentTime());
-            metadata = new SkillMetadata(metadata.name(), metadata.description(), autoVersion, metadata.body(), metadata.frontmatter());
+            metadata = new SkillMetadata(metadata.name(), metadata.description(), autoVersion,
+                    metadata.authors(), metadata.body(), metadata.frontmatter());
         }
         String skillSlug = SlugValidator.slugify(metadata.name());
 
@@ -387,34 +417,29 @@ public class SkillPublishService {
             throw new DomainBadRequestException("error.security.scanner.required");
         }
 
-        // 6. Find or create Skill record (with owner isolation)
-        List<Skill> existingSkills = skillRepository.findByNamespaceIdAndSlug(namespace.getId(), skillSlug);
-
-        // Check if any other owner's skill has published versions
-        // Only PUBLISHED status blocks same-name publishing (UPLOADED/PENDING_REVIEW allowed)
-        for (Skill existing : existingSkills) {
-            if (!existing.getOwnerId().equals(publisherId)) {
-                boolean hasPublished = !skillVersionRepository
-                        .findBySkillIdAndStatus(existing.getId(), SkillVersionStatus.PUBLISHED)
-                        .isEmpty();
-                if (hasPublished) {
-                    // Distinguish between PRIVATE and PUBLIC/NAMESPACE_ONLY conflicts
-                    if (existing.getVisibility() == SkillVisibility.PRIVATE) {
-                        throw new DomainBadRequestException("error.skill.publish.nameConflict.private", skillSlug);
-                    } else {
-                        throw new DomainBadRequestException("error.skill.publish.nameConflict", skillSlug);
+        // 6. Author-based conflict check and skill lookup
+        // With UNIQUE(namespace_id, slug) restored (V47), at most one skill exists per slug in a namespace.
+        // - authors match (or legacy empty)  → version update on same skill
+        // - authors mismatch                 → conflict: name belongs to a different author
+        final SkillMetadata finalMetadata = metadata;
+        Skill skill = skillRepository.findUniqueByNamespaceIdAndSlug(namespace.getId(), skillSlug)
+                .map(existing -> {
+                    if (!existing.authorsMatch(finalMetadata.authors())) {
+                        throw new DomainBadRequestException(
+                                "error.skill.conflict.authorMismatch", skillSlug);
                     }
-                }
-            }
-        }
-
-        // Find or create skill for current user
-        Skill skill = skillRepository.findByNamespaceIdAndSlugAndOwnerId(namespace.getId(), skillSlug, publisherId)
+                    return existing;
+                })
                 .orElseGet(() -> {
                     Skill newSkill = new Skill(namespace.getId(), skillSlug, publisherId, visibility);
                     newSkill.setCreatedBy(publisherId);
                     return skillRepository.save(newSkill);
                 });
+
+        // 5.5 Validate similarity with existing skills if similarity validator port is enabled
+        if (similarityValidator != null) {
+            similarityValidator.validateSimilarity(entries, metadata, skill.getId());
+        }
 
         if (skill.getStatus() == SkillStatus.ARCHIVED) {
             throw new DomainBadRequestException("error.skill.publish.archived", skillSlug);
@@ -547,12 +572,26 @@ public class SkillPublishService {
         }
 
         // 12. Update skill metadata and move the published pointer for auto-publish flows
-        skill.setDisplayName(metadata.name());
-        skill.setSummary(metadata.description());
+        if (skill.getDisplayName() == null || skill.getDisplayName().isBlank()) {
+            skill.setDisplayName(metadata.name());
+        }
+        if (skill.getSummary() == null || skill.getSummary().isBlank()) {
+            skill.setSummary(metadata.description());
+        }
+        if (skill.isAuthorsUnset()) {
+            skill.setAuthors(metadata.authors());
+        }
+
         if (autoPublish || visibility == SkillVisibility.PRIVATE) {
+            skill.setDisplayName(metadata.name());
+            skill.setSummary(metadata.description());
             // Update latestVersionId for autoPublish or PRIVATE skill (UPLOADED status)
             skill.setLatestVersionId(version.getId());
             skill.setVisibility(visibility);
+
+            if (similarityValidator != null) {
+                similarityValidator.saveSkillEmbedding(skill.getId(), version.getId(), namespace.getSlug(), skillSlug, entries, metadata);
+            }
         }
         skill.setUpdatedBy(publisherId);
         skillRepository.save(skill);

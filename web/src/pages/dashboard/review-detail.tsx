@@ -226,6 +226,15 @@ function ReviewDetailScreen({
             <p className="font-semibold">{review.submittedByName || review.submittedBy}</p>
           </div>
           <div className="space-y-1">
+            <Label className="text-xs text-muted-foreground uppercase tracking-wider">{t('review.author')}</Label>
+            <p className="font-semibold font-mono">
+              {(() => {
+                const authors = reviewSkillDetail?.authors ?? reviewSkillDetail?.skill?.authors
+                return authors?.length ? authors.join(', ') : '—'
+              })()}
+            </p>
+          </div>
+          <div className="space-y-1">
             <Label className="text-xs text-muted-foreground uppercase tracking-wider">{t('review.submitTime')}</Label>
             <p className="font-semibold text-muted-foreground">{formatDate(review.submittedAt)}</p>
           </div>

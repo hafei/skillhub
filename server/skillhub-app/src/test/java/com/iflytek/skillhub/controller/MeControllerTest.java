@@ -63,6 +63,7 @@ class MeControllerTest {
                                 "copilot",
                                 "Copilot",
                                 "Assist with code review",
+                                List.of(),
                                 "PUBLIC",
                                 "ACTIVE",
                                 12L,

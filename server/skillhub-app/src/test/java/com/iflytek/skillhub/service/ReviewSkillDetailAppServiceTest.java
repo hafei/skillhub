@@ -61,7 +61,8 @@ class ReviewSkillDetailAppServiceTest {
                 reviewService,
                 rbacService,
                 skillQueryService,
-                skillDownloadService
+                skillDownloadService,
+                new com.fasterxml.jackson.databind.ObjectMapper()
         );
     }
 
@@ -98,6 +99,7 @@ class ReviewSkillDetailAppServiceTest {
         assertThat(response.documentationPath()).isEqualTo("README.md");
         assertThat(response.documentationContent()).isEqualTo("# demo");
         assertThat(response.skill().namespace()).isEqualTo("team-a");
+        assertThat(response.authors()).isNotNull();
         assertThat(response.versions()).extracting("version").containsExactly("1.2.0", "1.1.0");
         assertThat(response.versions().get(0).downloadAvailable()).isTrue();
     }
@@ -186,6 +188,8 @@ class ReviewSkillDetailAppServiceTest {
         assertThatThrownBy(() -> service.getReviewSkillDetail(42L, "user-9", Map.of()))
                 .isInstanceOf(DomainForbiddenException.class);
     }
+
+
 
     private ReviewTask createReviewTask(Long reviewId, Long versionId, Long namespaceId, String submittedBy) {
         ReviewTask task = new ReviewTask(versionId, namespaceId, submittedBy);

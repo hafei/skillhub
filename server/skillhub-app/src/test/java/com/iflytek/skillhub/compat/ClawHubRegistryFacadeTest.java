@@ -43,6 +43,7 @@ class ClawHubRegistryFacadeTest {
                                 "time-skill",
                                 "Time Skill",
                                 "summary",
+                                List.of(),
                                 "PUBLIC",
                                 "ACTIVE",
                                 12L,

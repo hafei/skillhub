@@ -34,19 +34,22 @@ public class ReviewSkillDetailAppService {
     private final RbacService rbacService;
     private final SkillQueryService skillQueryService;
     private final SkillDownloadService skillDownloadService;
+    private final com.fasterxml.jackson.databind.ObjectMapper objectMapper;
 
     public ReviewSkillDetailAppService(ReviewTaskRepository reviewTaskRepository,
                                        NamespaceRepository namespaceRepository,
                                        ReviewService reviewService,
                                        RbacService rbacService,
                                        SkillQueryService skillQueryService,
-                                       SkillDownloadService skillDownloadService) {
+                                       SkillDownloadService skillDownloadService,
+                                       com.fasterxml.jackson.databind.ObjectMapper objectMapper) {
         this.reviewTaskRepository = reviewTaskRepository;
         this.namespaceRepository = namespaceRepository;
         this.reviewService = reviewService;
         this.rbacService = rbacService;
         this.skillQueryService = skillQueryService;
         this.skillDownloadService = skillDownloadService;
+        this.objectMapper = objectMapper;
     }
 
     public ReviewSkillDetailResponse getReviewSkillDetail(Long reviewId,
@@ -56,6 +59,8 @@ public class ReviewSkillDetailAppService {
         SkillQueryService.ReviewSkillSnapshotDTO snapshot =
                 skillQueryService.getReviewSkillSnapshot(context.task().getSkillVersionId());
 
+        List<String> effectiveAuthors = resolveAuthors(snapshot.skill(), snapshot.activeVersion());
+
         SkillDetailResponse skill = new SkillDetailResponse(
                 snapshot.skill().getId(),
                 snapshot.skill().getSlug(),
@@ -63,6 +68,7 @@ public class ReviewSkillDetailAppService {
                 snapshot.skill().getOwnerId(),
                 snapshot.ownerDisplayName(),
                 snapshot.skill().getSummary(),
+                effectiveAuthors,
                 snapshot.skill().getVisibility().name(),
                 snapshot.skill().getStatus().name(),
                 snapshot.skill().getDownloadCount(),
@@ -109,7 +115,8 @@ public class ReviewSkillDetailAppService {
                 snapshot.documentationPath(),
                 snapshot.documentationContent(),
                 "/api/v1/reviews/" + reviewId + "/download",
-                snapshot.activeVersion().getVersion()
+                snapshot.activeVersion().getVersion(),
+                effectiveAuthors
         );
     }
 
@@ -165,6 +172,24 @@ public class ReviewSkillDetailAppService {
 
     private SkillLifecycleVersionResponse toLifecycleVersion(SkillVersion version) {
         return new SkillLifecycleVersionResponse(version.getId(), version.getVersion(), version.getStatus().name());
+    }
+
+    private List<String> resolveAuthors(com.iflytek.skillhub.domain.skill.Skill skill, SkillVersion activeVersion) {
+        if (skill.getAuthors() != null && !skill.getAuthors().isEmpty()) {
+            return skill.getAuthors();
+        }
+        if (activeVersion != null && activeVersion.getParsedMetadataJson() != null) {
+            try {
+                com.iflytek.skillhub.domain.skill.metadata.SkillMetadata metadata =
+                        objectMapper.readValue(activeVersion.getParsedMetadataJson(), com.iflytek.skillhub.domain.skill.metadata.SkillMetadata.class);
+                if (metadata.authors() != null && !metadata.authors().isEmpty()) {
+                    return metadata.authors();
+                }
+            } catch (Exception e) {
+                // Ignore fallback to empty list
+            }
+        }
+        return List.of();
     }
 
     private record ReviewAccessContext(ReviewTask task, Namespace namespace) {}

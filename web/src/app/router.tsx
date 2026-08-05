@@ -25,8 +25,27 @@ function createLazyRouteComponent<TModule extends Record<string, unknown>>(
   // Lazy route modules are wrapped in a uniform suspense fallback so route transitions behave
   // consistently across public and dashboard pages.
   const LazyComponent = lazy(async () => {
-    const module = await importer()
-    return { default: module[exportName] as ComponentType<Record<string, unknown>> }
+    try {
+      const module = await importer()
+      return { default: module[exportName] as ComponentType<Record<string, unknown>> }
+    } catch (error) {
+      const isDynamicImportError =
+        error instanceof Error &&
+        (error.message.includes('Failed to fetch dynamically imported module') ||
+          error.message.includes('Importing a module script failed'))
+
+      if (typeof window !== 'undefined' && isDynamicImportError) {
+        const storageKey = 'vite_dynamic_import_reload'
+        const hasReloaded = sessionStorage.getItem(storageKey)
+        if (!hasReloaded) {
+          sessionStorage.setItem(storageKey, 'true')
+          window.location.reload()
+          return new Promise<{ default: ComponentType<Record<string, unknown>> }>(() => {})
+        }
+        sessionStorage.removeItem(storageKey)
+      }
+      throw error
+    }
   })
 
   return function LazyRouteComponent(props: Record<string, unknown>) {

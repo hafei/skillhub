@@ -25,6 +25,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             # Test Skill
             """;
@@ -54,6 +55,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             # Test Skill
             """;
@@ -88,6 +90,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;
@@ -126,6 +129,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;
@@ -154,6 +158,7 @@ class SkillPackageValidatorTest {
             ---
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;
@@ -175,6 +180,7 @@ class SkillPackageValidatorTest {
             name: clawdbot
             description: Send messages from Clawdbot via the discord tool: send messages, react, post or edit
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;
@@ -212,6 +218,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;
@@ -234,6 +241,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;
@@ -257,6 +265,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;
@@ -281,6 +290,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;
@@ -349,6 +359,7 @@ class SkillPackageValidatorTest {
             name: test-skill
             description: A test skill
             version: 1.0.0
+            author: TestAuthor
             ---
             Body
             """;

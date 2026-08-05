@@ -72,6 +72,9 @@ class SkillDeleteFlowIntegrationTest {
     @MockBean
     private DeviceAuthService deviceAuthService;
 
+    @MockBean
+    private com.iflytek.skillhub.infrastructure.similarity.SkillEmbeddingJpaRepository skillEmbeddingJpaRepository;
+
     @Test
     void portalDeleteById_removesPersistedSkillGraphForOwner() throws Exception {
         PersistedSkillGraph graph = createSkillGraph("owner-1");

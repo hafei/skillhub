@@ -389,6 +389,7 @@ class BuiltinSkillInitializerTest {
                 name: %s
                 description: Built-in guardrails
                 version: %s
+                author: SkillHub Team
                 ---
                 # %s
                 """).formatted(name, version, name).getBytes(StandardCharsets.UTF_8);

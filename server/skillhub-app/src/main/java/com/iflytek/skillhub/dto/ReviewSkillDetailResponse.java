@@ -9,5 +9,7 @@ public record ReviewSkillDetailResponse(
         String documentationPath,
         String documentationContent,
         String downloadUrl,
-        String activeVersion
+        String activeVersion,
+        List<String> authors
 ) {}
+

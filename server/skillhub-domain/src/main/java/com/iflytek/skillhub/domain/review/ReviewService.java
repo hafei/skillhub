@@ -54,6 +54,7 @@ public class ReviewService {
     private final GovernanceNotificationService governanceNotificationService;
     private final EntityManager entityManager;
     private final Clock clock;
+    private final com.iflytek.skillhub.domain.skill.validation.SkillSimilarityValidatorPort similarityValidator;
 
     public ReviewService(ReviewTaskRepository reviewTaskRepository,
                          SkillVersionRepository skillVersionRepository,
@@ -66,6 +67,25 @@ public class ReviewService {
                          GovernanceNotificationService governanceNotificationService,
                          EntityManager entityManager,
                          Clock clock) {
+        this(reviewTaskRepository, skillVersionRepository, skillRepository, namespaceRepository,
+             permissionChecker, eventPublisher, objectMapper, skillGovernanceService,
+             governanceNotificationService, entityManager, clock, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ReviewService(ReviewTaskRepository reviewTaskRepository,
+                         SkillVersionRepository skillVersionRepository,
+                         SkillRepository skillRepository,
+                         NamespaceRepository namespaceRepository,
+                         ReviewPermissionChecker permissionChecker,
+                         ApplicationEventPublisher eventPublisher,
+                         ObjectMapper objectMapper,
+                         SkillGovernanceService skillGovernanceService,
+                         GovernanceNotificationService governanceNotificationService,
+                         EntityManager entityManager,
+                         Clock clock,
+                         @org.springframework.beans.factory.annotation.Autowired(required = false)
+                         com.iflytek.skillhub.domain.skill.validation.SkillSimilarityValidatorPort similarityValidator) {
         this.reviewTaskRepository = reviewTaskRepository;
         this.skillVersionRepository = skillVersionRepository;
         this.skillRepository = skillRepository;
@@ -77,6 +97,7 @@ public class ReviewService {
         this.governanceNotificationService = governanceNotificationService;
         this.entityManager = entityManager;
         this.clock = clock;
+        this.similarityValidator = similarityValidator;
     }
 
     /**
@@ -230,6 +251,10 @@ public class ReviewService {
         skill.setUpdatedBy(reviewerId);
         skillRepository.save(skill);
 
+        if (similarityValidator != null) {
+            similarityValidator.saveSkillEmbeddingFromVersion(skill.getId(), skillVersion.getId(), namespace.getSlug(), skill.getSlug());
+        }
+
         eventPublisher.publishEvent(new SkillPublishedEvent(
                 skill.getId(), skillVersion.getId(), reviewerId));
         eventPublisher.publishEvent(new ReviewApprovedEvent(
@@ -352,6 +377,9 @@ public class ReviewService {
             SkillMetadata metadata = objectMapper.readValue(metadataJson, SkillMetadata.class);
             skill.setDisplayName(metadata.name());
             skill.setSummary(metadata.description());
+            if (skill.isAuthorsUnset() && metadata.authors() != null && !metadata.authors().isEmpty()) {
+                skill.setAuthors(metadata.authors());
+            }
         } catch (Exception e) {
             throw new IllegalStateException("Failed to deserialize skill metadata", e);
         }

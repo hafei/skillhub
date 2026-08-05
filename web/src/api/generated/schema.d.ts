@@ -4627,6 +4627,7 @@ export interface components {
             documentationContent?: string;
             downloadUrl?: string;
             activeVersion?: string;
+            authors?: string[];
         };
         ApiResponsePageResponseReviewTaskResponse: {
             /** Format: int32 */

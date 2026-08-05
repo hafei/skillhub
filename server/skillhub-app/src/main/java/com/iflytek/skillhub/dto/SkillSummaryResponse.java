@@ -2,12 +2,14 @@ package com.iflytek.skillhub.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 
 public record SkillSummaryResponse(
         Long id,
         String slug,
         String displayName,
         String summary,
+        List<String> authors,
         String visibility,
         String status,
         Long downloadCount,
@@ -22,3 +24,4 @@ public record SkillSummaryResponse(
         SkillLifecycleVersionResponse ownerPreviewVersion,
         String resolutionMode
 ) {}
+

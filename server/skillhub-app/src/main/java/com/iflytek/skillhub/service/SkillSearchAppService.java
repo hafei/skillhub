@@ -213,6 +213,7 @@ public class SkillSearchAppService {
                 skill.getSlug(),
                 skill.getDisplayName(),
                 skill.getSummary(),
+                skill.getAuthors(),
                 skill.getVisibility().name(),
                 skill.getStatus().name(),
                 skill.getDownloadCount(),

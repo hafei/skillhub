@@ -217,6 +217,7 @@ export interface SkillDetail {
   displayName: string
   ownerId?: string
   ownerDisplayName?: string
+  authors?: string[]
   summary?: string
   visibility: string
   status: string
@@ -384,6 +385,7 @@ export interface ReviewSkillDetail {
   documentationContent?: string
   downloadUrl: string
   activeVersion: string
+  authors?: string[]
 }
 
 export interface PromotionTask {

@@ -1,9 +1,17 @@
 package com.iflytek.skillhub.domain.skill;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "skill")
@@ -27,6 +35,20 @@ public class Skill {
 
     @Column(name = "owner_id", nullable = false)
     private String ownerId;
+
+    /**
+     * Skill author list parsed from SKILL.md frontmatter.
+     * Set on first publish and immutable thereafter.
+     * Empty array means the skill was created before author validation was introduced (legacy compatibility).
+     *
+     * <p>Stored as a PostgreSQL {@code TEXT[]} column. Hibernate 6's native array support
+     * ({@code @JdbcTypeCode(SqlTypes.ARRAY)}) is used instead of an {@code AttributeConverter}
+     * to avoid the {@code BasicPluralType} ClassCastException that occurs when wrapping
+     * array types in a converter.
+     */
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Column(name = "authors", columnDefinition = "TEXT[]")
+    private String[] authors = new String[0];
 
     @Column(name = "source_skill_id")
     private Long sourceSkillId;
@@ -87,6 +109,7 @@ public class Skill {
         this.ownerId = ownerId;
         this.visibility = visibility;
         this.status = SkillStatus.ACTIVE;
+        this.authors = new String[0];
     }
 
     @PrePersist
@@ -189,6 +212,35 @@ public class Skill {
         return updatedAt;
     }
 
+    public List<String> getAuthors() {
+        return authors != null && authors.length > 0 ? Arrays.asList(authors) : List.of();
+    }
+
+    /**
+     * Returns {@code true} if no authors have been set yet (legacy compatibility mode).
+     * When {@code true}, the next publish may bind the author list without conflict checking.
+     */
+    public boolean isAuthorsUnset() {
+        return authors == null || authors.length == 0;
+    }
+
+    /**
+     * Returns {@code true} if the incoming author list matches the stored author list,
+     * treating order-insensitively. Legacy skills (empty authors) always match.
+     */
+    public boolean authorsMatch(List<String> incoming) {
+        if (isAuthorsUnset()) {
+            // Legacy skill: accept any author list on next publish
+            return true;
+        }
+        if (incoming == null || incoming.isEmpty()) {
+            return false;
+        }
+        Set<String> stored = new HashSet<>(Arrays.asList(this.authors));
+        Set<String> provided = new HashSet<>(incoming);
+        return stored.equals(provided);
+    }
+
     // Setters
     public void setDisplayName(String displayName) {
         this.displayName = displayName;
@@ -232,5 +284,9 @@ public class Skill {
 
     public void setHiddenBy(String hiddenBy) {
         this.hiddenBy = hiddenBy;
+    }
+
+    public void setAuthors(List<String> authors) {
+        this.authors = authors != null ? authors.toArray(new String[0]) : new String[0];
     }
 }

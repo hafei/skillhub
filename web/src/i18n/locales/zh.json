@@ -1387,6 +1387,7 @@
     "statusApproved": "已通过",
     "statusRejected": "已拒绝",
     "submitter": "提交者",
+    "author": "著作者",
     "submitTime": "提交时间",
     "reviewer": "审核者",
     "reviewTime": "审核时间",

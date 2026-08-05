@@ -86,6 +86,7 @@ public class SkillController extends BaseApiController {
                 detail.ownerId(),
                 detail.ownerDisplayName(),
                 detail.summary(),
+                detail.authors(),
                 detail.visibility(),
                 detail.status(),
                 detail.downloadCount(),

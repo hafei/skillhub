@@ -10,6 +10,7 @@ public record SkillDetailResponse(
         String ownerId,
         String ownerDisplayName,
         String summary,
+        List<String> authors,
         String visibility,
         String status,
         Long downloadCount,

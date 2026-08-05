@@ -62,11 +62,16 @@ public class JpaMySkillQueryRepository implements MySkillQueryRepository {
         SkillLifecycleProjectionService.VersionProjection publishedVersion = projection.publishedVersion();
         SkillLifecycleProjectionService.VersionProjection ownerPreviewVersion = projection.ownerPreviewVersion();
 
+        String displayName = skill.getDisplayName() != null && !skill.getDisplayName().isBlank()
+                ? skill.getDisplayName()
+                : skill.getSlug();
+
         return new SkillSummaryResponse(
                 skill.getId(),
                 skill.getSlug(),
-                skill.getDisplayName(),
+                displayName,
                 skill.getSummary(),
+                skill.getAuthors(),
                 skill.getVisibility().name(),
                 skill.getStatus().name(),
                 skill.getDownloadCount(),

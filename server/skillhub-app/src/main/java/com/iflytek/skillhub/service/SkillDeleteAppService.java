@@ -18,8 +18,15 @@ import java.util.Optional;
 /**
  * Orchestrates the API-facing hard-delete flow for whole skills.
  */
+import com.iflytek.skillhub.infrastructure.similarity.SkillEmbeddingJpaRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+
 @Service
 public class SkillDeleteAppService {
+
+    private static final Logger log = LoggerFactory.getLogger(SkillDeleteAppService.class);
 
     public record DeleteResult(Long skillId, String namespace, String slug, boolean deleted) {
     }
@@ -28,15 +35,26 @@ public class SkillDeleteAppService {
     private final NamespaceRepository namespaceRepository;
     private final SkillHardDeleteService skillHardDeleteService;
     private final SearchIndexService searchIndexService;
+    private final SkillEmbeddingJpaRepository embeddingRepository;
 
     public SkillDeleteAppService(SkillRepository skillRepository,
                                  NamespaceRepository namespaceRepository,
                                  SkillHardDeleteService skillHardDeleteService,
                                  SearchIndexService searchIndexService) {
+        this(skillRepository, namespaceRepository, skillHardDeleteService, searchIndexService, null);
+    }
+
+    @Autowired
+    public SkillDeleteAppService(SkillRepository skillRepository,
+                                 NamespaceRepository namespaceRepository,
+                                 SkillHardDeleteService skillHardDeleteService,
+                                 SearchIndexService searchIndexService,
+                                 @Autowired(required = false) SkillEmbeddingJpaRepository embeddingRepository) {
         this.skillRepository = skillRepository;
         this.namespaceRepository = namespaceRepository;
         this.skillHardDeleteService = skillHardDeleteService;
         this.searchIndexService = searchIndexService;
+        this.embeddingRepository = embeddingRepository;
     }
 
     @Transactional
@@ -123,6 +141,14 @@ public class SkillDeleteAppService {
                 auditRequestContext != null ? auditRequestContext.clientIp() : null,
                 auditRequestContext != null ? auditRequestContext.userAgent() : null
         );
+        if (embeddingRepository != null) {
+            try {
+                embeddingRepository.deleteBySkillId(skill.getId());
+                log.info("[SkillDelete] Cascade deleted skill_embedding records for skillId: {}", skill.getId());
+            } catch (Exception e) {
+                log.warn("[SkillDelete] Could not delete skill_embedding records for skillId: {}. Reason: {}", skill.getId(), e.getMessage());
+            }
+        }
         return new DeleteResult(skill.getId(), namespace, slug, true);
     }
 

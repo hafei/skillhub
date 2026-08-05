@@ -203,7 +203,16 @@ skillhub:
       password: ${BOOTSTRAP_ADMIN_PASSWORD:ChangeMe!2026}
       display-name: ${BOOTSTRAP_ADMIN_DISPLAY_NAME:Admin}
       email: ${BOOTSTRAP_ADMIN_EMAIL:admin@skillhub.local}
-
+  similarity:
+    enabled: ${SKILLHUB_SIMILARITY_ENABLED:true}
+    mode: ${SKILLHUB_SIMILARITY_MODE:ENFORCE}
+    threshold: ${SKILLHUB_SIMILARITY_THRESHOLD:0.88}
+    top-k: ${SKILLHUB_SIMILARITY_TOP_K:5}
+    openai:
+      base-url: ${SKILLHUB_SIMILARITY_OPENAI_BASE_URL:https://api.siliconflow.cn/v1}
+      model: ${SKILLHUB_SIMILARITY_OPENAI_MODEL:Qwen/Qwen3-Embedding-8B}
+      api-key: ${SKILLHUB_SIMILARITY_OPENAI_API_KEY:sk-}
+      timeout-ms: ${SKILLHUB_SIMILARITY_OPENAI_TIMEOUT_MS:3000}
 management:
   health:
     mail:

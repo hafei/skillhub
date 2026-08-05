@@ -14,6 +14,8 @@ public interface SkillRepository {
     List<Skill> findByIdIn(List<Long> ids);
     List<Skill> findAll();
     List<Skill> findByNamespaceIdAndSlug(Long namespaceId, String slug);
+    /** Returns the single skill for the given (namespace, slug) pair, if it exists. */
+    Optional<Skill> findUniqueByNamespaceIdAndSlug(Long namespaceId, String slug);
     Optional<Skill> findByNamespaceIdAndSlugAndOwnerId(Long namespaceId, String slug, String ownerId);
     List<Skill> findByNamespaceIdAndStatus(Long namespaceId, SkillStatus status);
     boolean existsByNamespaceId(Long namespaceId);
@@ -28,3 +30,4 @@ public interface SkillRepository {
     List<Skill> findBySlug(String slug);
     List<Skill> findByNamespaceSlugAndSlug(String namespaceSlug, String slug);
 }
+

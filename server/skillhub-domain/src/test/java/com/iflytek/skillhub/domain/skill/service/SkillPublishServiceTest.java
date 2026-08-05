@@ -128,7 +128,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
 
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
@@ -137,8 +137,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("1.0.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -188,7 +187,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
 
         when(namespaceRepository.findBySlug(namespaceSlug)).thenReturn(Optional.of(namespace));
         when(namespaceMemberRepository.findByNamespaceIdAndUserId(any(), eq(publisherId))).thenReturn(Optional.of(member));
@@ -223,7 +222,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
 
@@ -233,8 +232,7 @@ class SkillPublishServiceTest {
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.warn(List.of(
                 "SKILL.md line 5 contains a value that looks like a secret or token.")));
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("1.0.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -271,7 +269,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
 
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
@@ -285,8 +283,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndStatus(1L, SkillVersionStatus.PENDING_REVIEW)).thenReturn(List.of());
         when(skillVersionRepository.findBySkillIdAndVersion(1L, "1.0.0")).thenReturn(Optional.of(draftVersion));
         when(skillFileRepository.findByVersionId(8L)).thenReturn(List.of(oldFile));
@@ -327,7 +324,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
 
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
@@ -341,8 +338,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndStatus(1L, SkillVersionStatus.PENDING_REVIEW)).thenReturn(List.of());
         when(skillVersionRepository.findBySkillIdAndVersion(1L, "1.0.0")).thenReturn(Optional.of(draftVersion));
         when(skillFileRepository.findByVersionId(8L)).thenReturn(List.of(oldFile));
@@ -387,7 +383,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
 
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
@@ -401,8 +397,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndStatus(1L, SkillVersionStatus.PENDING_REVIEW)).thenReturn(List.of());
         when(skillVersionRepository.findBySkillIdAndVersion(1L, "1.0.0")).thenReturn(Optional.of(draftVersion));
         when(skillFileRepository.findByVersionId(8L)).thenReturn(List.of(oldFile));
@@ -451,7 +446,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0-beta", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0-beta", java.util.List.of(), "Body", Map.of());
 
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
@@ -465,8 +460,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(1L, "1.0.0-beta")).thenReturn(Optional.of(draftVersion));
         when(skillFileRepository.findByVersionId(8L)).thenReturn(List.of());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
@@ -508,7 +502,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("Smoke Skill Two", "Test", "0.2.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("Smoke Skill Two", "Test", "0.2.0", java.util.List.of(), "Body", Map.of());
 
         Skill skill = new Skill(1L, "smoke-skill-two", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 2L);
@@ -517,8 +511,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("smoke-skill-two"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("smoke-skill-two"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("smoke-skill-two"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("0.2.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -538,7 +531,7 @@ class SkillPublishServiceTest {
         );
 
         assertEquals("smoke-skill-two", result.slug());
-        verify(skillRepository).findByNamespaceIdAndSlug(1L, "smoke-skill-two");
+        verify(skillRepository).findUniqueByNamespaceIdAndSlug(1L, "smoke-skill-two");
         verify(reviewTaskRepository).save(any(ReviewTask.class));
     }
 
@@ -553,7 +546,7 @@ class SkillPublishServiceTest {
 
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
-        SkillMetadata metadata = new SkillMetadata("Auto Skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("Auto Skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
 
         Skill skill = new Skill(1L, "auto-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
@@ -561,8 +554,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("auto-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("auto-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("auto-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("1.0.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -601,7 +593,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
         Skill archivedSkill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         archivedSkill.setStatus(SkillStatus.ARCHIVED);
 
@@ -610,8 +602,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(archivedSkill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(archivedSkill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(archivedSkill));
 
         assertThrows(DomainBadRequestException.class, () -> service.publishFromEntries(
                 namespaceSlug,
@@ -634,15 +625,17 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", null, "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", null, java.util.List.of(), "Body", Map.of());
 
         when(namespaceRepository.findBySlug(namespaceSlug)).thenReturn(Optional.of(namespace));
         when(namespaceMemberRepository.findByNamespaceIdAndUserId(any(), eq(publisherId))).thenReturn(Optional.of(member));
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC)));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC)));
+        Skill autoVersionSkill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
+        setId(autoVersionSkill, 1L);
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(autoVersionSkill));
+        when(skillRepository.save(any(Skill.class))).thenReturn(autoVersionSkill);
         when(skillVersionRepository.findBySkillIdAndVersion(any(), anyString())).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -720,7 +713,7 @@ class SkillPublishServiceTest {
 
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
-        SkillMetadata metadata = new SkillMetadata("Admin Skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("Admin Skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
         Skill skill = new Skill(1L, "admin-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
 
@@ -728,8 +721,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("admin-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("admin-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("admin-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("1.0.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -765,7 +757,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("Too Long Skill", longDescription, "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("Too Long Skill", longDescription, "1.0.0", java.util.List.of(), "Body", Map.of());
 
         when(namespaceRepository.findBySlug(namespaceSlug)).thenReturn(Optional.of(namespace));
         when(namespaceMemberRepository.findByNamespaceIdAndUserId(any(), eq(publisherId))).thenReturn(Optional.of(member));
@@ -775,8 +767,7 @@ class SkillPublishServiceTest {
 
         Skill skill = new Skill(namespace.getId(), "too-long-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 10L);
-        when(skillRepository.findByNamespaceIdAndSlug(namespace.getId(), "too-long-skill")).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(namespace.getId(), "too-long-skill", publisherId)).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(namespace.getId(), "too-long-skill")).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(skill.getId(), "1.0.0")).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any())).thenAnswer(invocation -> {
             SkillVersion version = invocation.getArgument(0);
@@ -829,11 +820,7 @@ class SkillPublishServiceTest {
         SkillFile readmeFile = new SkillFile(sourceVersion.getId(), "README.md", (long) readmeBytes.length, "text/markdown", "hash2", "skills/11/21/README.md");
 
         SkillMetadata rereleaseMetadata = new SkillMetadata(
-                "Demo Skill",
-                "Original summary",
-                "1.2.4",
-                "Hello world",
-                Map.of("name", "Demo Skill", "description", "Original summary", "version", "1.2.4"));
+                "Demo Skill", "Original summary", "1.2.4", java.util.List.of(), "Hello world", Map.of("name", "Demo Skill", "description", "Original summary", "version", "1.2.4"));
 
         when(skillRepository.findById(skill.getId())).thenReturn(Optional.of(skill));
         when(namespaceRepository.findById(skill.getNamespaceId())).thenReturn(Optional.of(namespace));
@@ -930,11 +917,7 @@ class SkillPublishServiceTest {
         SkillFile skillMdFile = new SkillFile(sourceVersion.getId(), "SKILL.md", (long) sourceSkillMd.getBytes(StandardCharsets.UTF_8).length, "text/markdown", "hash1", "skills/11/21/SKILL.md");
 
         SkillMetadata rereleaseMetadata = new SkillMetadata(
-                "Demo Skill",
-                "Original summary",
-                "1.2.4",
-                "Hello world",
-                Map.of("name", "Demo Skill", "description", "Original summary", "version", "1.2.4"));
+                "Demo Skill", "Original summary", "1.2.4", java.util.List.of(), "Hello world", Map.of("name", "Demo Skill", "description", "Original summary", "version", "1.2.4"));
 
         when(skillRepository.findById(skill.getId())).thenReturn(Optional.of(skill));
         when(namespaceRepository.findById(skill.getNamespaceId())).thenReturn(Optional.of(namespace));
@@ -992,8 +975,7 @@ class SkillPublishServiceTest {
         String sourceSkillMd = "---\nname: Demo Skill\ndescription: Original summary\nversion: 1.2.3\n---\nHello world";
         SkillFile skillMdFile = new SkillFile(sourceVersion.getId(), "SKILL.md", (long) sourceSkillMd.getBytes(StandardCharsets.UTF_8).length, "text/markdown", "hash1", "skills/11/21/SKILL.md");
         SkillMetadata rereleaseMetadata = new SkillMetadata(
-                "Demo Skill", "Original summary", "1.2.4", "Hello world",
-                Map.of("name", "Demo Skill", "description", "Original summary", "version", "1.2.4"));
+                "Demo Skill", "Original summary", "1.2.4", java.util.List.of(), "Hello world", Map.of("name", "Demo Skill", "description", "Original summary", "version", "1.2.4"));
 
         when(skillRepository.findById(skill.getId())).thenReturn(Optional.of(skill));
         when(namespaceRepository.findById(skill.getNamespaceId())).thenReturn(Optional.of(namespace));
@@ -1036,8 +1018,7 @@ class SkillPublishServiceTest {
         String sourceSkillMd = "---\nname: Demo Skill\ndescription: Original summary\nversion: 1.2.3\n---\nHello world";
         SkillFile skillMdFile = new SkillFile(sourceVersion.getId(), "SKILL.md", (long) sourceSkillMd.getBytes(StandardCharsets.UTF_8).length, "text/markdown", "hash1", "skills/11/21/SKILL.md");
         SkillMetadata rereleaseMetadata = new SkillMetadata(
-                "Demo Skill", "Original summary", "1.2.4", "Hello world",
-                Map.of("name", "Demo Skill", "description", "Original summary", "version", "1.2.4"));
+                "Demo Skill", "Original summary", "1.2.4", java.util.List.of(), "Hello world", Map.of("name", "Demo Skill", "description", "Original summary", "version", "1.2.4"));
 
         when(skillRepository.findById(skill.getId())).thenReturn(Optional.of(skill));
         when(namespaceRepository.findById(skill.getNamespaceId())).thenReturn(Optional.of(namespace));
@@ -1069,10 +1050,10 @@ class SkillPublishServiceTest {
     }
 
     @Test
-    void testPublishFromEntries_ShouldRejectWhenOtherOwnerHasPublishedSkill() throws Exception {
+    void testPublishFromEntries_ShouldRejectWhenAuthorMismatch() throws Exception {
         String namespaceSlug = "test-ns";
         String publisherId = "user-200";
-        String skillMdContent = "---\nname: test-skill\ndescription: Test\nversion: 1.0.0\n---\nBody";
+        String skillMdContent = "---\nname: test-skill\ndescription: Test\nversion: 1.0.0\nauthor: DifferentAuthor\n---\nBody";
 
         PackageEntry skillMd = new PackageEntry("SKILL.md", skillMdContent.getBytes(), skillMdContent.length(), "text/markdown");
         List<PackageEntry> entries = List.of(skillMd);
@@ -1080,32 +1061,33 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        // Metadata carries a different author than what is stored on the existing skill
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0",
+                List.of("DifferentAuthor"), "Body", Map.of());
 
-        // Existing skill owned by another user with a published version
+        // Existing skill already bound to author "OriginalAuthor"
         Skill existingSkill = new Skill(1L, "test-skill", "user-100", SkillVisibility.PUBLIC);
         setId(existingSkill, 1L);
-        SkillVersion publishedVersion = new SkillVersion(1L, "0.1.0", "user-100");
-        publishedVersion.setStatus(SkillVersionStatus.PUBLISHED);
+        existingSkill.setAuthors(List.of("OriginalAuthor"));
 
         when(namespaceRepository.findBySlug(namespaceSlug)).thenReturn(Optional.of(namespace));
         when(namespaceMemberRepository.findByNamespaceIdAndUserId(any(), eq(publisherId))).thenReturn(Optional.of(member));
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(existingSkill));
-        when(skillVersionRepository.findBySkillIdAndStatus(1L, SkillVersionStatus.PUBLISHED)).thenReturn(List.of(publishedVersion));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(existingSkill));
 
-        assertThrows(DomainBadRequestException.class, () -> service.publishFromEntries(
+        DomainBadRequestException ex = assertThrows(DomainBadRequestException.class, () -> service.publishFromEntries(
                 namespaceSlug, entries, publisherId, SkillVisibility.PUBLIC, Set.of()
         ));
+        assertEquals("error.skill.conflict.authorMismatch", ex.messageCode());
     }
 
     @Test
-    void testPublishFromEntries_ShouldRejectWithPrivateConflictWhenOtherOwnerHasPrivatePublishedSkill() throws Exception {
+    void testPublishFromEntries_ShouldRejectWithAuthorMismatchWhenPrivateConflict() throws Exception {
         String namespaceSlug = "test-ns";
         String publisherId = "user-200";
-        String skillMdContent = "---\nname: test-skill\ndescription: Test\nversion: 1.0.0\n---\nBody";
+        String skillMdContent = "---\nname: test-skill\ndescription: Test\nversion: 1.0.0\nauthor: WrongAuthor\n---\nBody";
 
         PackageEntry skillMd = new PackageEntry("SKILL.md", skillMdContent.getBytes(), skillMdContent.length(), "text/markdown");
         List<PackageEntry> entries = List.of(skillMd);
@@ -1113,32 +1095,31 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0",
+                List.of("WrongAuthor"), "Body", Map.of());
 
         Skill existingSkill = new Skill(1L, "test-skill", "user-100", SkillVisibility.PRIVATE);
         setId(existingSkill, 1L);
-        SkillVersion publishedVersion = new SkillVersion(1L, "0.1.0", "user-100");
-        publishedVersion.setStatus(SkillVersionStatus.PUBLISHED);
+        existingSkill.setAuthors(List.of("CorrectAuthor"));
 
         when(namespaceRepository.findBySlug(namespaceSlug)).thenReturn(Optional.of(namespace));
         when(namespaceMemberRepository.findByNamespaceIdAndUserId(any(), eq(publisherId))).thenReturn(Optional.of(member));
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(existingSkill));
-        when(skillVersionRepository.findBySkillIdAndStatus(1L, SkillVersionStatus.PUBLISHED)).thenReturn(List.of(publishedVersion));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(existingSkill));
 
         DomainBadRequestException ex = assertThrows(DomainBadRequestException.class, () -> service.publishFromEntries(
                 namespaceSlug, entries, publisherId, SkillVisibility.PRIVATE, Set.of()
         ));
-        assertEquals("error.skill.publish.nameConflict.private", ex.messageCode());
+        assertEquals("error.skill.conflict.authorMismatch", ex.messageCode());
     }
 
     @Test
-    void testPublishFromEntries_ShouldAllowWhenOtherOwnerHasNonPublishedSkill() throws Exception {
+    void testPublishFromEntries_ShouldAllowWhenSkillNotYetRegistered() throws Exception {
         String namespaceSlug = "test-ns";
         String publisherId = "user-200";
-        String skillMdContent = "---\nname: test-skill\ndescription: Test\nversion: 1.0.0\n---\nBody";
+        String skillMdContent = "---\nname: test-skill\ndescription: Test\nversion: 1.0.0\nauthor: NewAuthor\n---\nBody";
 
         PackageEntry skillMd = new PackageEntry("SKILL.md", skillMdContent.getBytes(), skillMdContent.length(), "text/markdown");
         List<PackageEntry> entries = List.of(skillMd);
@@ -1146,11 +1127,8 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
-
-        // Existing skill owned by another user with NO published version
-        Skill existingSkill = new Skill(1L, "test-skill", "user-100", SkillVisibility.PUBLIC);
-        setId(existingSkill, 1L);
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0",
+                List.of("NewAuthor"), "Body", Map.of());
 
         Skill newSkill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(newSkill, 2L);
@@ -1160,9 +1138,8 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(existingSkill));
-        when(skillVersionRepository.findBySkillIdAndStatus(1L, SkillVersionStatus.PUBLISHED)).thenReturn(List.of());
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.empty());
+        // No existing skill → new registration
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.empty());
         when(skillRepository.save(any(Skill.class))).thenReturn(newSkill);
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("1.0.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
@@ -1191,7 +1168,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "2.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "2.0.0", java.util.List.of(), "Body", Map.of());
 
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
@@ -1207,8 +1184,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndStatus(1L, SkillVersionStatus.PENDING_REVIEW)).thenReturn(List.of(pendingV1));
         when(reviewTaskRepository.findBySkillVersionIdAndStatus(5L, com.iflytek.skillhub.domain.review.ReviewTaskStatus.PENDING))
                 .thenReturn(Optional.of(pendingTask));
@@ -1241,7 +1217,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "2.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "2.0.0", java.util.List.of(), "Body", Map.of());
 
         // Skill was created with PRIVATE visibility
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PRIVATE);
@@ -1252,8 +1228,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("2.0.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -1300,7 +1275,7 @@ class SkillPublishServiceTest {
         ));
 
         assertEquals("error.security.scanner.required", exception.messageCode());
-        verify(skillRepository, never()).findByNamespaceIdAndSlug(anyLong(), anyString());
+        verify(skillRepository, never()).findUniqueByNamespaceIdAndSlug(anyLong(), anyString());
         verify(skillRepository, never()).save(any(Skill.class));
         verify(skillVersionRepository, never()).save(any(SkillVersion.class));
         verify(objectStorageService, never()).putObject(anyString(), any(), anyLong(), anyString());
@@ -1323,7 +1298,7 @@ class SkillPublishServiceTest {
         ));
 
         assertEquals("error.security.scanner.required", exception.messageCode());
-        verify(skillRepository, never()).findByNamespaceIdAndSlug(anyLong(), anyString());
+        verify(skillRepository, never()).findUniqueByNamespaceIdAndSlug(anyLong(), anyString());
         verify(skillRepository, never()).save(any(Skill.class));
         verify(skillVersionRepository, never()).save(any(SkillVersion.class));
         verify(objectStorageService, never()).putObject(anyString(), any(), anyLong(), anyString());
@@ -1378,7 +1353,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
         when(securityScanService.isEnabled()).thenReturn(false);
         when(namespaceRepository.findBySlug(namespaceSlug)).thenReturn(Optional.of(namespace));
         when(namespaceMemberRepository.findByNamespaceIdAndUserId(any(), eq(publisherId))).thenReturn(Optional.of(member));
@@ -1411,7 +1386,7 @@ class SkillPublishServiceTest {
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
         NamespaceMember member = mock(NamespaceMember.class);
-        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("test-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
         Skill skill = new Skill(1L, "test-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
 
@@ -1420,8 +1395,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("test-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("test-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("1.0.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -1457,7 +1431,7 @@ class SkillPublishServiceTest {
 
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
-        SkillMetadata metadata = new SkillMetadata("admin-skill", "Test", "1.0.0", "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata("admin-skill", "Test", "1.0.0", java.util.List.of(), "Body", Map.of());
         Skill skill = new Skill(1L, "admin-skill", publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
 
@@ -1465,8 +1439,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(skillMdContent)).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        when(skillRepository.findByNamespaceIdAndSlug(any(), eq("admin-skill"))).thenReturn(List.of(skill));
-        when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(any(), eq("admin-skill"), eq(publisherId))).thenReturn(Optional.of(skill));
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(any(), eq("admin-skill"))).thenReturn(Optional.of(skill));
         when(skillVersionRepository.findBySkillIdAndVersion(any(), eq("1.0.0"))).thenReturn(Optional.empty());
         when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);
@@ -1491,6 +1464,53 @@ class SkillPublishServiceTest {
         verify(reviewTaskRepository, never()).save(any(ReviewTask.class));
     }
 
+    @Test
+    void testPublishFromEntries_PendingReview_ShouldSetDisplayNameAndAuthorsOnSkill() throws Exception {
+        String namespaceSlug = "test-ns";
+        String publisherId = "user-1";
+        String skillName = "My Test Skill";
+        String skillSlug = "my-test-skill";
+        String version = "1.0.0";
+
+        List<PackageEntry> entries = skillEntries(skillName, version);
+        Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
+        setId(namespace, 1L);
+        SkillMetadata metadata = new SkillMetadata(skillName, "Test Description", version, List.of("Author A"), "Body", Map.of());
+        Skill skill = new Skill(namespace.getId(), skillSlug, publisherId, SkillVisibility.PUBLIC);
+        setId(skill, 1L);
+
+        when(namespaceRepository.findBySlug(namespaceSlug)).thenReturn(Optional.of(namespace));
+        NamespaceMember member = mock(NamespaceMember.class);
+        when(namespaceMemberRepository.findByNamespaceIdAndUserId(any(), eq(publisherId))).thenReturn(Optional.of(member));
+        when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
+        when(skillMetadataParser.parse(anyString())).thenReturn(metadata);
+        when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
+        when(skillRepository.findUniqueByNamespaceIdAndSlug(namespace.getId(), skillSlug)).thenReturn(Optional.of(skill));
+        when(skillVersionRepository.findBySkillIdAndVersion(skill.getId(), version)).thenReturn(Optional.empty());
+        when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
+            SkillVersion saved = invocation.getArgument(0);
+            if (saved.getId() == null) {
+                setId(saved, 10L);
+            }
+            return saved;
+        });
+        when(skillRepository.save(any(Skill.class))).thenReturn(skill);
+        when(reviewTaskRepository.save(any(ReviewTask.class))).thenAnswer(invocation -> {
+            ReviewTask rt = invocation.getArgument(0);
+            setId(rt, 100L);
+            return rt;
+        });
+
+        SkillPublishService.PublishResult result = service.publishFromEntries(
+                namespaceSlug, entries, publisherId, SkillVisibility.PUBLIC, Set.of()
+        );
+
+        assertEquals(SkillVersionStatus.PENDING_REVIEW, result.version().getStatus());
+        assertEquals("My Test Skill", skill.getDisplayName());
+        assertEquals("Test Description", skill.getSummary());
+        assertEquals(List.of("Author A"), skill.getAuthors());
+    }
+
     private record PublishFixture(List<PackageEntry> entries) {
     }
 
@@ -1504,7 +1524,7 @@ class SkillPublishServiceTest {
         List<PackageEntry> entries = skillEntries(skillName, version);
         Namespace namespace = new Namespace(namespaceSlug, "Test NS", "user-1");
         setId(namespace, 1L);
-        SkillMetadata metadata = new SkillMetadata(skillName, "Test", version, "Body", Map.of());
+        SkillMetadata metadata = new SkillMetadata(skillName, "Test", version, java.util.List.of(), "Body", Map.of());
         Skill skill = new Skill(namespace.getId(), skillSlug, publisherId, SkillVisibility.PUBLIC);
         setId(skill, 1L);
 
@@ -1516,8 +1536,7 @@ class SkillPublishServiceTest {
         when(skillPackageValidator.validate(entries)).thenReturn(ValidationResult.pass());
         when(skillMetadataParser.parse(anyString())).thenReturn(metadata);
         when(prePublishValidator.validate(any())).thenReturn(ValidationResult.pass());
-        lenient().when(skillRepository.findByNamespaceIdAndSlug(namespace.getId(), skillSlug)).thenReturn(List.of(skill));
-        lenient().when(skillRepository.findByNamespaceIdAndSlugAndOwnerId(namespace.getId(), skillSlug, publisherId)).thenReturn(Optional.of(skill));
+        lenient().when(skillRepository.findUniqueByNamespaceIdAndSlug(namespace.getId(), skillSlug)).thenReturn(Optional.of(skill));
         lenient().when(skillVersionRepository.findBySkillIdAndVersion(skill.getId(), version)).thenReturn(Optional.empty());
         lenient().when(skillVersionRepository.save(any(SkillVersion.class))).thenAnswer(invocation -> {
             SkillVersion saved = invocation.getArgument(0);

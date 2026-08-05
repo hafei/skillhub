@@ -174,6 +174,7 @@ class ReviewPortalControllerTest {
                                 "owner-1",
                                 "Owner",
                                 "Summary",
+                                List.of(),
                                 "PUBLIC",
                                 "ACTIVE",
                                 8L,
@@ -199,14 +200,16 @@ class ReviewPortalControllerTest {
                         "README.md",
                         "# demo",
                         "/api/v1/reviews/1/download",
-                        "1.2.0"
+                        "1.2.0",
+                        List.of("Alice")
                 ));
 
         mockMvc.perform(get("/api/v1/reviews/1/skill-detail").with(auth("admin")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.activeVersion").value("1.2.0"))
                 .andExpect(jsonPath("$.data.downloadUrl").value("/api/v1/reviews/1/download"))
-                .andExpect(jsonPath("$.data.files[0].filePath").value("README.md"));
+                .andExpect(jsonPath("$.data.files[0].filePath").value("README.md"))
+                .andExpect(jsonPath("$.data.authors[0]").value("Alice"));
     }
 
     @Test

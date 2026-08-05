@@ -22,6 +22,8 @@ import java.util.Optional;
 public interface SkillJpaRepository extends JpaRepository<Skill, Long>, SkillRepository {
     List<Skill> findByIdIn(List<Long> ids);
     List<Skill> findByNamespaceIdAndSlug(Long namespaceId, String slug);
+    /** Spring Data derives this from UNIQUE(namespace_id, slug) restored in V47. */
+    Optional<Skill> findUniqueByNamespaceIdAndSlug(Long namespaceId, String slug);
     Optional<Skill> findByNamespaceIdAndSlugAndOwnerId(Long namespaceId, String slug, String ownerId);
     boolean existsByNamespaceId(Long namespaceId);
 
