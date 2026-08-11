@@ -14,6 +14,7 @@ public interface SkillVersionRepository {
     List<SkillVersion> findBySkillId(Long skillId);
     Optional<SkillVersion> findBySkillIdAndVersion(Long skillId, String version);
     List<SkillVersion> findBySkillIdAndStatus(Long skillId, SkillVersionStatus status);
+    List<SkillVersion> findAll();
     SkillVersion save(SkillVersion version);
     void delete(SkillVersion version);
     void flush();

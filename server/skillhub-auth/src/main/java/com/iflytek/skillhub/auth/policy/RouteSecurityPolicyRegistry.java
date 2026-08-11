@@ -171,10 +171,12 @@ public class RouteSecurityPolicyRegistry {
             ApiTokenPolicy.allow(HttpMethod.GET, "/api/web/promotions"),
             ApiTokenPolicy.allow(HttpMethod.GET, "/api/web/promotions/**"),
 
-            // 平台级技能治理 API (隐藏、下架版本)
+            // 平台级技能治理 API (隐藏、下架版本、安全补扫描)
             ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/admin/skills/versions/*/yank", "skill:manage"),
             ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/admin/skills/*/hide", "skill:manage"),
-            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/admin/skills/*/unhide", "skill:manage")
+            ApiTokenPolicy.require(HttpMethod.POST, "/api/v1/admin/skills/*/unhide", "skill:manage"),
+            ApiTokenPolicy.require(null, "/api/v1/admin/security/backfill-scan", "skill:manage"),
+            ApiTokenPolicy.allow(HttpMethod.GET, "/api/v1/admin/security/backfill-status")
     );
 
     private final AntPathMatcher pathMatcher = new AntPathMatcher();
@@ -216,7 +218,9 @@ public class RouteSecurityPolicyRegistry {
             return false;
         }
         return "/api/v1/auth/device/code".equals(path)
-                || "/api/v1/auth/device/token".equals(path);
+                || "/api/v1/auth/device/token".equals(path)
+                || "/api/v1/admin/security/backfill-scan".equals(path)
+                || "/api/v1/admin/security/backfill-status".equals(path);
     }
 
     public boolean shouldProjectRequestContext(String path) {

@@ -21,6 +21,8 @@ public interface SkillVersionJpaRepository extends JpaRepository<SkillVersion, L
     List<SkillVersion> findBySkillIdIn(List<Long> skillIds);
     List<SkillVersion> findBySkillIdInAndStatusOrderByCreatedAtDesc(List<Long> skillIds, SkillVersionStatus status);
     Optional<SkillVersion> findBySkillIdAndVersion(Long skillId, String version);
+    @Override
+    List<SkillVersion> findAll();
 
     @Override
     default List<SkillVersion> findBySkillIdAndStatus(Long skillId, SkillVersionStatus status) {

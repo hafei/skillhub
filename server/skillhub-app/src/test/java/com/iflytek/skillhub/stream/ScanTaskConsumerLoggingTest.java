@@ -269,6 +269,11 @@ class ScanTaskConsumerLoggingTest {
         }
 
         @Override
+        public List<SkillVersion> findAll() {
+            return List.of();
+        }
+
+        @Override
         public void deleteBySkillId(Long skillId) {
             throw new UnsupportedOperationException();
         }

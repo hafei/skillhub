@@ -436,6 +436,11 @@ class ScanTaskConsumerTest {
         }
 
         @Override
+        public List<SkillVersion> findAll() {
+            return version != null ? List.of(version) : List.of();
+        }
+
+        @Override
         public void deleteBySkillId(Long skillId) {
             throw unsupported();
         }
