@@ -129,3 +129,8 @@ Response fields include:
 - even after scan failure, a review task is still created so the package does not get stuck forever
 
 This keeps the existing human review path intact while making scanner failures visible.
+
+## Direct SQL Queries
+
+For operational inspection, data export, and vulnerability reporting via direct database access, refer to the [Security Audit SQL Guide](file:///Users/sean/repos/skillhub/docs/security-audit-sql-guide.md).
+
