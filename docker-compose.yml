@@ -4,9 +4,11 @@ services:
     ports:
       - "8000:8000"
     environment:
-      SKILL_SCANNER_LLM_API_KEY: ${SKILL_SCANNER_LLM_API_KEY:-}
-      SKILL_SCANNER_LLM_BASE_URL: ${SKILL_SCANNER_LLM_BASE_URL:-https://api.deepseek.com}
-      SKILL_SCANNER_LLM_MODEL: ${SKILL_SCANNER_LLM_MODEL:-deepseek-v4-flash}
+      SKILL_SCANNER_LLM_API_KEY: ${SKILL_SCANNER_LLM_API_KEY:-sk-}
+      SKILL_SCANNER_LLM_BASE_URL: ${SKILL_SCANNER_LLM_BASE_URL:-https://www.rightapi.ai/codex/v1/}
+      SKILL_SCANNER_LLM_MODEL: ${SKILL_SCANNER_LLM_MODEL:-openai/gpt-5.6-luna}
+      OPENAI_BASE_URL: ${SKILL_SCANNER_LLM_BASE_URL:-https://www.rightapi.ai/codex/v1/}
+      OPENAI_API_BASE: ${SKILL_SCANNER_LLM_BASE_URL:-https://www.rightapi.ai/codex/v1/}
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
       interval: 10s

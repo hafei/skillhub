@@ -176,7 +176,7 @@ skillhub:
       retry-max-attempts: ${SKILLHUB_SECURITY_SCANNER_RETRY_MAX:3}
       analyzers:
         behavioral: ${SKILLHUB_SCANNER_USE_BEHAVIORAL:true}
-        llm: ${SKILLHUB_SCANNER_USE_LLM:false}
+        llm: ${SKILLHUB_SCANNER_USE_LLM:true}
         llm-provider: ${SKILLHUB_SCANNER_LLM_PROVIDER:openai}
         llm-consensus-runs: ${SKILLHUB_SCANNER_LLM_CONSENSUS_RUNS:1}
         meta: ${SKILLHUB_SCANNER_USE_META:false}
